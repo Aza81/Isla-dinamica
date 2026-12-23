@@ -67,6 +67,17 @@ Comprobar 'mira microfono y camara' ($null -ne $priv -and $null -ne $priv.PSObje
 Comprobar 'sabe si hay bateria' ((Pedir 'bateria') -is [bool])
 Comprobar 'la musica responde' ($null -ne (Pedir 'media'))
 $notis = Pedir 'notis'
+Add-Type -AssemblyName System.Drawing
+foreach ($app in 'Microsoft.Windows.Explorer', 'powershell.exe') {
+  $icono = Pedir "iconoapp $app"
+  $bien = $false
+  if ($icono) {
+    $b = New-Object System.Drawing.Bitmap (New-Object System.IO.MemoryStream (, [Convert]::FromBase64String($icono.Substring(22))))
+    $bien = $b.Width -ge 32 -and $b.GetPixel($b.Width / 2, $b.Height / 2).A -gt 0
+  }
+  Comprobar "saca el icono de $app" $bien
+}
+Comprobar 'sin icono no se rompe' ($null -eq (Pedir 'iconoapp NoExiste.exe'))
 Comprobar 'lista los puertos' (@((Pedir 'puertos').puertos).Count -gt 0)
 
 $p.StandardInput.Close()

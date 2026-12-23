@@ -3207,3 +3207,16 @@ button.opcion { width: 100%; text-align: left; }
 button.opcion b { font-weight: 400; }
 button.opcion .flecha { width: 14px; height: 14px; color: #8e8e93; }
 button.opcion em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--acento, #0a84ff); }
+
+/* ============ Iconos de verdad ============ */
+
+.red-icono.de-discord { padding: 7px; background: #5865f2; box-shadow: none; }
+.red-icono img,
+.notif-ico img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.opcion .logo-fila { flex: none; width: 26px; height: 26px; margin-right: 11px; padding: 5px; border-radius: 8px; background: #5865f2; }
+#aj-discord > span:not(.flecha) { flex: 1; }
+.voz-reposo img.sin-cara { padding: 4px; }
+
+.con-app { position: relative; flex: none; }
+.icono-app { position: absolute; right: -6px; bottom: -5px; width: 28px; height: 28px; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .7)); }

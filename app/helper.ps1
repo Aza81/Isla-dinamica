@@ -250,6 +250,64 @@ function Media {
   $datos
 }
 
+# Icono de verdad del programa que suena. Se compila solo si hace falta.
+$codigoIconos = @'
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Runtime.InteropServices;
+
+[ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IFabricaImagenes { [PreserveSig] int GetImage(long tamano, int marcas, out IntPtr mapa); }
+
+public class Iconos {
+  [StructLayout(LayoutKind.Sequential)] struct BITMAP { public int Tipo, Ancho, Alto, Paso; public short Planos, Bits; public IntPtr Datos; }
+  [StructLayout(LayoutKind.Sequential)] struct CABECERA { public int Bytes, Ancho, Alto; public short Planos, Bits; public int A, B, C, D, E, F; }
+  [StructLayout(LayoutKind.Sequential)] struct DIB { public BITMAP Mapa; public CABECERA Cabecera; public int R, G, B; public IntPtr Seccion; public int Desfase; }
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+  static extern void SHCreateItemFromParsingName(string nombre, IntPtr nada, [MarshalAs(UnmanagedType.LPStruct)] Guid id, out IFabricaImagenes item);
+  [DllImport("gdi32.dll")] static extern int GetObject(IntPtr objeto, int bytes, out DIB dib);
+  [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr objeto);
+
+  static string Png(Image imagen) {
+    using (var m = new MemoryStream()) { imagen.Save(m, ImageFormat.Png); return Convert.ToBase64String(m.ToArray()); }
+  }
+  // el mismo icono que ensena el menu Inicio
+  public static string DeApp(string id) {
+    IFabricaImagenes fabrica;
+    SHCreateItemFromParsingName("shell:AppsFolder\\" + id, IntPtr.Zero, typeof(IFabricaImagenes).GUID, out fabrica);
+    IntPtr mapa;
+    Marshal.ThrowExceptionForHR(fabrica.GetImage(64L | (64L << 32), 4, out mapa));
+    try {
+      DIB dib;
+      if (GetObject(mapa, Marshal.SizeOf(typeof(DIB)), out dib) == 0 || dib.Mapa.Bits != 32 || dib.Mapa.Datos == IntPtr.Zero) return null;
+      using (var b = new Bitmap(dib.Mapa.Ancho, dib.Mapa.Alto, dib.Mapa.Paso, PixelFormat.Format32bppPArgb, dib.Mapa.Datos))
+      using (var copia = new Bitmap(b)) {
+        if (dib.Cabecera.Alto > 0) copia.RotateFlip(RotateFlipType.RotateNoneFlipY);
+        return Png(copia);
+      }
+    } finally { DeleteObject(mapa); }
+  }
+  public static string DeArchivo(string ruta) {
+    using (var icono = Icon.ExtractAssociatedIcon(ruta))
+    using (var b = icono.ToBitmap()) return Png(b);
+  }
+}
+'@
+
+function IconoApp($app) {
+  Add-Type -AssemblyName System.Drawing
+  if (-not ('Iconos' -as [type])) { Add-Type -TypeDefinition $codigoIconos -ReferencedAssemblies System.Drawing }
+  $b64 = $null
+  try { $b64 = [Iconos]::DeApp($app) } catch {}
+  if (-not $b64) {
+    $proceso = Get-Process -Name ($app -replace '\.exe$', '') | Where-Object Path | Select-Object -First 1
+    if ($proceso) { try { $b64 = [Iconos]::DeArchivo($proceso.Path) } catch {} }
+  }
+  if ($b64) { "data:image/png;base64,$b64" }
+}
+
 $null = [Windows.UI.Notifications.Management.UserNotificationListener, Windows.UI.Notifications, ContentType = WindowsRuntime]
 $null = [Windows.UI.Notifications.UserNotification, Windows.UI.Notifications, ContentType = WindowsRuntime]
 $null = [Windows.UI.Notifications.NotificationKinds, Windows.UI.Notifications, ContentType = WindowsRuntime]
@@ -441,6 +499,7 @@ while ($true) {
         $null = $metodos.WmiSetBrightness(1, [int]$valor)
         $respuesta = $true
       }
+      'iconoapp' { $respuesta = IconoApp $valor }
       'control' { $respuesta = Controlar $valor }
       'ubicacion' {
         Add-Type -AssemblyName System.Device

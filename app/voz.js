@@ -36,7 +36,7 @@ function pintarVoz(nueva) {
 
   pintarGente()
   pintarQuienHabla()
-  if (!antes.vinculado && voz.vinculado && voz.conectado) encolarAviso('notif', () => pintarNotif({ titulo: 'Discord conectado', texto: 'Entra en un canal de voz y pruébalo', dibujo: 'auriculares', color: '#5865f2' }), 4000)
+  if (!antes.vinculado && voz.vinculado && voz.conectado) encolarAviso('notif', () => pintarNotif({ titulo: 'Discord conectado', texto: 'Entra en un canal de voz y pruébalo', logo: 'discord', color: '#5865f2' }), 4000)
 }
 
 let firmaGente = ''
@@ -77,7 +77,8 @@ function pintarQuienHabla() {
   if (quien) {
     clearTimeout(hablaTimer)
     hablaTimer = null
-    vozReposo.firstChild.src = caras.get(quien.id) || VACIA
+    vozReposo.firstChild.src = caras.get(quien.id) || 'logos/discord.svg'
+    vozReposo.firstChild.classList.toggle('sin-cara', !caras.has(quien.id))
     vozReposo.lastChild.textContent = quien.nombre
     isla.classList.add('con-voz')
   } else if (!enLlamada()) isla.classList.remove('con-voz')
@@ -103,8 +104,8 @@ function avisarLlamada(nombre, imagen) {
     titulo: nombre || 'Llamada de Discord',
     texto: 'Te está llamando · pulsa para abrir',
     icono: imagen,
-    dibujo: imagen ? '' : 'auriculares',
-    color: '#30d158',
+    logo: imagen ? '' : 'discord',
+    color: '#5865f2',
     accion: () => sistema.abrir('discordApp')
   }), 11000, 15000, true)
 }

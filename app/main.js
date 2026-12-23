@@ -372,6 +372,15 @@ ipcMain.handle('media', async (e, tengo) => {
   return datos
 })
 ipcMain.handle('estado', () => pedir('estado'))
+
+const iconosApps = new Map()
+ipcMain.handle('iconoApp', async (e, nombre) => {
+  nombre = String(nombre || '')
+  // va por una línea de texto hasta el ayudante
+  if (!nombre || nombre.length > 200 || /[\r\n"'`$]/.test(nombre)) return null
+  if (!iconosApps.has(nombre)) iconosApps.set(nombre, await pedir('iconoapp', nombre))
+  return iconosApps.get(nombre)
+})
 ipcMain.handle('puertos', () => pedir('puertos'))
 ipcMain.handle('matar', (e, proc) => pedir('matar', Math.round(proc)))
 ipcMain.handle('mute', () => pedir('mute'))

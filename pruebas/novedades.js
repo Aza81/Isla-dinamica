@@ -97,11 +97,15 @@ require('../app/main.js')
 process.removeAllListeners('uncaughtException')
 process.on('uncaughtException', e => errores.push(e.stack))
 
-const cancion = { activo: true, reproduciendo: true, titulo: 'Grupo - Canción (Official Video)', artista: 'GrupoVEVO', duracion: 60, posicion: 0, numeroPortada: 0 }
+const cancion = { activo: true, reproduciendo: true, app: 'Spotify.exe', titulo: 'Grupo - Canción (Official Video)', artista: 'GrupoVEVO', duracion: 60, posicion: 0, numeroPortada: 0 }
 const inicio = Date.now()
 let suena = false
 ipcMain.removeHandler('media')
 ipcMain.handle('media', () => suena ? { ...cancion, posicion: (Date.now() - suena) / 1000 } : { activo: false })
+
+const LOGO = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="30" fill="#f60"/></svg>').toString('base64')
+ipcMain.removeHandler('iconoApp')
+ipcMain.handle('iconoApp', (e, n) => n === 'Spotify.exe' ? LOGO : null)
 
 const espera = ms => new Promise(r => setTimeout(r, ms))
 app.whenReady().then(async () => {
@@ -125,6 +129,7 @@ app.whenReady().then(async () => {
     falla(await hasta("cinta.querySelector('.ahora')?.textContent === 'Primera línea de prueba'"), 'la letra empieza en su línea, y elige la versión que dura lo mismo')
     falla(await hasta("cinta.querySelector('.ahora')?.textContent === 'Segunda línea de prueba'"), 'pasa a la línea siguiente a su hora')
     await foto('musica-letra')
+    falla(await j('!iconoDeApp.hidden && iconoDeApp.naturalWidth > 0'), 'enseña el icono del programa que suena')
     falla(await j('lineas.length') === 5, 'una línea con dos marcas sale dos veces')
     falla(await hasta("cinta.querySelector('.ahora')?.textContent === '♪'"), 'los silencios se marcan')
     await j("ajustes.letraReposo = true; guardarAjustes(); poner('reposo')")
@@ -176,6 +181,7 @@ app.whenReady().then(async () => {
     await j("poner('reposo')")
     evento('NOTIFICATION_CREATE', { channel_id: '5', title: 'Ana', body: 'x', message: { type: 3 } })
     falla(await hasta("estado === 'notif' && notifTitulo.textContent === 'Ana' && Boolean(accionNotif)", 10000), 'avisa de una llamada')
+    falla(await j("notifIco.querySelector('img')?.src.endsWith('discord.svg') && notifIco.querySelector('img').naturalWidth > 0"), 'con el logo de Discord')
     await foto('llamada')
     await j('ultimaLlamada = 0')
     falla(await j("esLlamada({app:'Discord', titulo:'Ana', texto:'Llamada entrante'}) && !esLlamada({app:'Discord', titulo:'Ana', texto:'luego te llamo'})"), 'distingue una llamada de un mensaje')
@@ -198,6 +204,8 @@ app.whenReady().then(async () => {
     falla(/^#[0-9a-f]{6}$/.test(await j("isla.style.getPropertyValue('--acento')")), 'color propio')
     await j("document.querySelector('.v-ajustes').scrollTop = 330")
     await foto('ajustes')
+    await j("document.getElementById('aj-discord').scrollIntoView({ block: 'center' })")
+    await foto('ajustes-discord')
     await j("poner('panel')")
     await foto('panel-tema')
     // el ratón sigue acertando con la isla ampliada

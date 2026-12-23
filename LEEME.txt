@@ -43,6 +43,9 @@ Discord:
 En una llamada o un canal de voz, la isla enseña quién habla. Al pulsarla ves a todos y puedes silenciarte, dejar de oír o salir. También avisa si alguien te llama.
 Hay que conectarlo una vez, en Ajustes > Discord, siguiendo los tres pasos. Discord solo deja hacer esto a aplicaciones propias, por eso cada uno crea la suya (es gratis). El permiso se guarda cifrado en tu PC.
 
+Iconos:
+En la música sale el icono del programa que suena (Spotify, Chrome...), sacado de tu Windows.
+
 Micrófono:
 Botón nuevo en el panel que silencia el micrófono de Windows, para cualquier programa. Funciona sin conectar Discord.
 

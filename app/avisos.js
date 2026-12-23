@@ -54,8 +54,14 @@ function pintarNotif(n) {
   notifTexto.textContent = [titulo ? app : '', texto].filter(Boolean).join(' · ') || app
   let hash = 0
   for (const letra of app || '?') hash = (hash * 31 + letra.charCodeAt(0)) % 360
-  notifIco.classList.toggle('con-dibujo', Boolean(n.dibujo))
-  if (n.dibujo) {
+  notifIco.classList.toggle('con-dibujo', Boolean(n.dibujo || n.logo))
+  if (n.logo) {
+    const img = document.createElement('img')
+    img.src = `logos/${n.logo}.svg`
+    notifIco.classList.remove('con-imagen')
+    notifIco.replaceChildren(img)
+    notifIco.style.background = n.color
+  } else if (n.dibujo) {
     notifIco.classList.remove('con-imagen')
     notifIco.innerHTML = icono(n.dibujo)
     notifIco.style.background = n.color

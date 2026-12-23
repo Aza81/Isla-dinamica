@@ -348,6 +348,21 @@ function pintarMusica() {
   pintarProgreso()
 }
 
+// el icono del programa que suena, sobre la carátula
+let appPintada = ''
+const iconoDeApp = document.getElementById('icono-app')
+
+async function pintarApp() {
+  const nombre = musica.activo ? musica.app || '' : ''
+  if (nombre === appPintada) return
+  appPintada = nombre
+  iconoDeApp.hidden = true
+  const imagen = nombre && await sistema.iconoApp(nombre)
+  if (!imagen || nombre !== appPintada) return
+  iconoDeApp.src = imagen
+  iconoDeApp.hidden = false
+}
+
 function pintarAvance() {
   // en reposo solo lo usa el anillo del círculo
   if (isla.classList.contains('modo-circulo') && estado === 'reposo') pintarProgreso()
@@ -393,6 +408,7 @@ async function actualizarMusica() {
   musica = datos
   recibido = Date.now()
   pintarMusica()
+  pintarApp()
   if (typeof seguirLetra === 'function') seguirLetra()
   if (nueva && !primeraVez && datos.reproduciendo && estado === 'reposo') mostrarAviso()
   primeraVez = false

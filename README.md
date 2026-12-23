@@ -59,7 +59,9 @@ npm run instalador
 | `app/actualizar.js`, `version.js` | Actualizaciones |
 | `app/extras.js` | No molestar, recordatorios y punto de micrófono y cámara |
 
-Cada subida se prueba en Windows con GitHub Actions, que también compara el consumo con la 1.2, instala Isla, la actualiza y la desinstala. Al subir una etiqueta `v1.2.3` se publica la versión sola, con las notas de `notas/`.
+Cada subida se prueba en Windows con GitHub Actions, que también compara el consumo con la 1.2, instala Isla, la actualiza y la desinstala. Cuando en `main` cambia la versión de `app/package.json`, se publica sola con las notas de `notas/`.
+
+El logo de Discord sale de [Simple Icons](https://simpleicons.org). Discord es una marca de Discord Inc.; Isla no tiene relación con ellos.
 
 ## Privacidad
 

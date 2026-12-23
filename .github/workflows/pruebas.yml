@@ -1,9 +1,8 @@
-name: Pruebas en Windows
+name: Pruebas en Windows y publicación
 on:
   push:
     branches: ['**']
   pull_request:
-  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -52,3 +51,29 @@ jobs:
             dist/Instalar-Isla-*.exe.blockmap
             dist/Isla-*.zip
             dist/latest.yml
+
+  # Si en main hay una versión que aún no está publicada, se publica. Isla se actualiza sola desde ahí.
+  publicar:
+    needs: windows
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          version=$(node -p "require('./app/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" --silent; then echo "ya=si" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.version.outputs.ya != 'si'
+        uses: actions/download-artifact@v4
+        with:
+          name: instalador
+          path: dist
+      - if: steps.version.outputs.ya != 'si'
+        env:
+          version: ${{ steps.version.outputs.version }}
+        run: gh release create "v$version" --target "$GITHUB_SHA" --title "Isla ${version%.0}" --notes-file "notas/$version.md" dist/*

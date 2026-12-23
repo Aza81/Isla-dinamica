@@ -115,7 +115,7 @@
 
     <div class="vista v-musica">
       <div class="reproductor">
-        <img class="portada portada-img" alt="">
+        <div class="con-app"><img class="portada portada-img" alt=""><img class="icono-app" id="icono-app" alt="" hidden></div>
         <div class="info">
           <div class="fila">
             <div class="textos">
@@ -243,7 +243,7 @@
         <label class="opcion"><span>Punto de micrófono y cámara<small class="nota-gris">Naranja: micrófono · Verde: cámara</small></span><input type="checkbox" data-ajuste="privacidad"><i class="interruptor"></i></label>
         <label class="opcion"><span>Copiar respuestas de Claude<small class="nota-gris">Copia el texto de la notificación de la app de Claude</small></span><input type="checkbox" data-ajuste="claudeCopia"><i class="interruptor"></i></label>
         <label class="opcion"><span>Historial del portapapeles</span><input type="checkbox" data-ajuste="portapapeles"><i class="interruptor"></i></label>
-        <button class="opcion" id="aj-discord"><span>Discord<small class="nota-gris" id="aj-discord-txt">Sin conectar</small></span><span class="flecha" data-ico="derecha"></span></button>
+        <button class="opcion" id="aj-discord"><img class="logo-fila" src="logos/discord.svg" alt=""><span>Discord<small class="nota-gris" id="aj-discord-txt">Sin conectar</small></span><span class="flecha" data-ico="derecha"></span></button>
         <label class="opcion"><span>Actualizar sola</span><input type="checkbox" id="aj-actualizar"><i class="interruptor"></i></label>
         <button class="opcion" id="aj-version"><span><b id="aj-version-num"></b><small class="nota-gris" id="aj-version-txt"></small></span><em id="aj-version-boton"></em></button>
         <label class="opcion"><span>Iniciar con Windows</span><input type="checkbox" id="aj-inicio"><i class="interruptor"></i></label>
@@ -345,7 +345,7 @@
 
     <div class="vista v-discord">
       <div class="red-cabeza">
-        <span class="red-icono" data-ico="auriculares"></span>
+        <span class="red-icono de-discord"><img src="logos/discord.svg" alt=""></span>
         <div class="red-titulos">
           <strong id="dc-titulo">Discord</strong>
           <small id="dc-sub"></small>

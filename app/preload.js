@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('sistema', {
   raton: dentro => ipcRenderer.send('raton', dentro),
   media: tengo => ipcRenderer.invoke('media', tengo),
   estado: () => ipcRenderer.invoke('estado'),
+  iconoApp: nombre => ipcRenderer.invoke('iconoApp', nombre),
   escala: valor => ipcRenderer.send('escala', valor),
   micro: () => ipcRenderer.invoke('micro'),
   letra: cancion => ipcRenderer.invoke('letra', cancion),
