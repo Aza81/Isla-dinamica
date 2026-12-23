@@ -1,13 +1,16 @@
 ISLA - Dynamic Island para Windows
 
 Cómo se instala:
-1. Descomprime el zip donde quieras que se quede (por ejemplo en Documentos). No lo abras desde dentro del zip.
-2. Entra en la carpeta Isla y abre Isla.exe.
-3. Si sale el aviso azul de Windows ("Windows protegió su PC"), dale a "Más información" y luego a "Ejecutar de todas formas". Sale porque el programa no está firmado, nada más.
+1. Abre Instalar-Isla. Se instala sola y se abre, sin preguntar nada.
+2. Si sale el aviso azul de Windows ("Windows protegió su PC"), dale a "Más información" y luego a "Ejecutar de todas formas". Sale porque el programa no está firmado, nada más.
 
-La primera vez que la abres te crea en el escritorio un acceso directo llamado Isla.
+Desde ahí se actualiza sola: baja la versión nueva mientras la usas y la pone al cerrarla. Si no quieres, apágalo en Ajustes > Actualizar sola.
 
-Si ya tenías Isla instalada: cierra la isla antes, borra la carpeta Isla vieja (o descomprime esta en otro sitio). El acceso directo del escritorio se arregla solo al abrirla.
+Si tenías la versión del zip: instala encima y ya está. Se queda con tus ajustes, arregla el acceso directo y el inicio con Windows, y la carpeta vieja la puedes borrar.
+
+Si prefieres el zip: descomprímelo en una carpeta fija y abre Isla.exe. Esa no se actualiza sola, solo te avisa cuando hay una nueva.
+
+Para quitarla: Configuración > Aplicaciones > Isla > Desinstalar.
 
 Atajos:
 Ctrl + 0 abre y cierra la isla. Cuando se cierra, se cierra del todo, no se queda nada en segundo plano.
@@ -15,7 +18,7 @@ Ctrl + ç abre y cierra la cámara mini (con teclado español).
 
 Cómo se usa:
 Pasa el ratón por encima del notch para verlo más grande y haz clic para abrir el panel.
-Con las flechas de arriba cambias entre panel, música, tiempo, calendario, temporizador, red, portapapeles, bandeja, tu PC y cámara.
+Con las flechas de arriba cambias entre panel, música, tiempo, calendario, temporizador, red, portapapeles, bandeja, tu PC, Discord (si lo conectas) y cámara.
 Al pulsar la temperatura vas al tiempo y al pulsar la hora vas al calendario.
 La primera vez que abras el tiempo te pedirá tu ciudad. La escribes y le das a Enter.
 Las fotos de la cámara se guardan en Imágenes > Isla.
@@ -30,6 +33,21 @@ La pantalla de red tiene dos pestañas. En "Dispositivos" ves todo lo conectado 
 
 Calendario:
 Puedes poner notas a cualquier día. Con el botón del reloj de arena marcas un día como cuenta atrás (por ejemplo un examen) y la isla te enseña abajo los días que faltan.
+
+NOVEDADES DE LA VERSIÓN 1.3
+
+Letra de la canción:
+En la pantalla de música sale la letra, línea a línea. En Ajustes puedes hacer que salga también con la isla cerrada. No todas las canciones la tienen, y en los vídeos con introducción larga puede no salir. Para buscarla se envían el título, el artista y la duración a lrclib.net; se puede apagar.
+
+Discord:
+En una llamada o un canal de voz, la isla enseña quién habla. Al pulsarla ves a todos y puedes silenciarte, dejar de oír o salir. También avisa si alguien te llama.
+Hay que conectarlo una vez, en Ajustes > Discord, siguiendo los tres pasos. Discord solo deja hacer esto a aplicaciones propias, por eso cada uno crea la suya (es gratis). El permiso se guarda cifrado en tu PC.
+
+Micrófono:
+Botón nuevo en el panel que silencia el micrófono de Windows, para cualquier programa. Funciona sin conectar Discord.
+
+Temas:
+Color de acento a tu gusto, seis colores para la isla, tamaño del 80 al 140 % y transparencia.
 
 NOVEDADES DE LA VERSIÓN 1.2
 
@@ -106,4 +124,4 @@ Puedes elegir la forma en reposo (píldora fija, círculo que se estira al acerc
 
 En el icono de la bandeja (abajo a la derecha, junto a la hora) puedes marcar "Iniciar con Windows" para que se abra sola al encender el PC.
 
-Si mueves la carpeta Isla a otro sitio, abre Isla.exe una vez desde la carpeta nueva: el acceso directo y el inicio con Windows se corrigen solos.
+Si usas la versión del zip y mueves la carpeta, abre Isla.exe una vez desde la carpeta nueva: el acceso directo y el inicio con Windows se corrigen solos.

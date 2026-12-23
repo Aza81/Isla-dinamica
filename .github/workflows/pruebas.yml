@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      - run: npm install --no-audit --no-fund
+        working-directory: app
       - name: Ayudante de Windows
         run: npm run prueba:ayudante
       - name: Arranque de la isla

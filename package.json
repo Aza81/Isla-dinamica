@@ -7,7 +7,6 @@
   "homepage": "https://github.com/Aza81/Isla-dinamica",
   "main": "app/main.js",
   "scripts": {
-    "postinstall": "npm install --prefix app --no-audit --no-fund",
     "start": "electron app",
     "instalador": "electron-builder --win --publish never",
     "prueba:ayudante": "powershell -NoProfile -ExecutionPolicy Bypass -File pruebas/ayudante.ps1",
