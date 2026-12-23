@@ -15,7 +15,7 @@ Ctrl + ç abre y cierra la cámara mini (con teclado español).
 
 Cómo se usa:
 Pasa el ratón por encima del notch para verlo más grande y haz clic para abrir el panel.
-Con las flechas de arriba cambias entre panel, música, tiempo, calendario, temporizador, red, portapapeles, tu PC y cámara.
+Con las flechas de arriba cambias entre panel, música, tiempo, calendario, temporizador, red, portapapeles, bandeja, tu PC y cámara.
 Al pulsar la temperatura vas al tiempo y al pulsar la hora vas al calendario.
 La primera vez que abras el tiempo te pedirá tu ciudad. La escribes y le das a Enter.
 Las fotos de la cámara se guardan en Imágenes > Isla.
@@ -30,6 +30,17 @@ La pantalla de red tiene dos pestañas. En "Dispositivos" ves todo lo conectado 
 
 Calendario:
 Puedes poner notas a cualquier día. Con el botón del reloj de arena marcas un día como cuenta atrás (por ejemplo un examen) y la isla te enseña abajo los días que faltan.
+
+NOVEDADES DE LA VERSIÓN 1.2
+
+Gasta mucho menos:
+Con música sonando usa unas cuatro veces menos procesador que la 1.1, y algo menos de memoria.
+
+Modo juego:
+Con un juego o un vídeo a pantalla completa, la isla se esconde y casi se para. Vuelve sola al salir. Un temporizador que termina o un recordatorio sí se asoman. Se puede apagar en Ajustes.
+
+Bandeja de archivos:
+Arrastra archivos o carpetas hasta la isla y suéltalos: se quedan a mano. Luego arrástralos desde ahí a donde los necesites, o haz doble clic para abrirlos. La bandeja solo recuerda dónde están: vaciarla no borra ni mueve nada.
 
 NOVEDADES DE LA VERSIÓN 1.1
 
