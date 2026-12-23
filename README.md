@@ -20,7 +20,7 @@ Una Dynamic Island para Windows, hecha con Electron y PowerShell.
 
 ## Instalar
 
-Descarga el zip de la última [versión](../../releases/latest), descomprímelo y abre `Isla.exe`. Las instrucciones están en [LEEME.txt](LEEME.txt).
+Este repositorio guarda el código. Con el zip completo de Isla, descomprímelo y abre `Isla.exe`; las instrucciones están en [LEEME.txt](LEEME.txt). Para actualizar una copia que ya tengas, cierra Isla y copia el contenido de `app` en `Isla\resources\app`.
 
 ## Desarrollo
 
