@@ -42,7 +42,11 @@ const notisNota = document.getElementById('notis-nota')
 let notisFallos = 0
 let notisSiguiente = 0
 
+// lo que pasa al pulsar la notificación que se está viendo
+let accionNotif = null
+
 function pintarNotif(n) {
+  accionNotif = n.accion || null
   const app = (n.app || '').trim()
   const titulo = (n.titulo || '').trim()
   const texto = (n.texto || '').trim()
@@ -116,6 +120,7 @@ async function revisarNotificaciones() {
         n = { ...n, texto: 'Copiado al portapapeles · ' + texto }
       }
     }
+    if (esLlamada(n)) return avisarLlamada(n.titulo, n.icono)
     if (!tapada && !noMolestar()) encolarAviso('notif', () => pintarNotif(n), 5200)
   })
 }

@@ -32,10 +32,11 @@ interface IMMDeviceEnumerator {
 class MMDeviceEnumeratorComObject { }
 
 public class Audio {
-  static IAudioEndpointVolume Vol() {
+  // flujo 0 = altavoces, 1 = microfono
+  static IAudioEndpointVolume Vol(int flujo = 0) {
     var enumerador = new MMDeviceEnumeratorComObject() as IMMDeviceEnumerator;
     IMMDevice dispositivo = null;
-    Marshal.ThrowExceptionForHR(enumerador.GetDefaultAudioEndpoint(0, 1, out dispositivo));
+    Marshal.ThrowExceptionForHR(enumerador.GetDefaultAudioEndpoint(flujo, 1, out dispositivo));
     IAudioEndpointVolume volumen = null;
     var id = typeof(IAudioEndpointVolume).GUID;
     Marshal.ThrowExceptionForHR(dispositivo.Activate(ref id, 23, 0, out volumen));
@@ -48,6 +49,10 @@ public class Audio {
   public static bool Mute {
     get { bool m; Marshal.ThrowExceptionForHR(Vol().GetMute(out m)); return m; }
     set { Marshal.ThrowExceptionForHR(Vol().SetMute(value, Guid.Empty)); }
+  }
+  public static bool Micro {
+    get { bool m; Marshal.ThrowExceptionForHR(Vol(1).GetMute(out m)); return m; }
+    set { Marshal.ThrowExceptionForHR(Vol(1).SetMute(value, Guid.Empty)); }
   }
 }
 
@@ -353,9 +358,13 @@ function Estado {
   $nivel = $null
   $mudo = $false
   try { $nivel = [math]::Round([Audio]::Volume * 100); $mudo = [Audio]::Mute } catch {}
+  # nulo = no hay microfono
+  $micro = $null
+  try { $micro = [Audio]::Micro } catch {}
   @{
     volumen = $nivel
     mute = $mudo
+    micro = $micro
     brillo = $brillo
     wifi = $ssid
   }
@@ -426,6 +435,7 @@ while ($true) {
       'matar' { Stop-Process -Id ([int]$valor) -Force -ErrorAction Stop; $respuesta = $true }
       'volumen' { [Audio]::Volume = [float]([int]$valor) / 100; $respuesta = $true }
       'mute' { [Audio]::Mute = -not [Audio]::Mute; $respuesta = [Audio]::Mute }
+      'micro' { [Audio]::Micro = -not [Audio]::Micro; $respuesta = [Audio]::Micro }
       'brillo' {
         $metodos = Get-WmiObject -Namespace root/WMI -Class WmiMonitorBrightnessMethods | Select-Object -First 1
         $null = $metodos.WmiSetBrightness(1, [int]$valor)

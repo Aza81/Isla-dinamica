@@ -55,6 +55,11 @@ $v.Close()
 
 $e = Pedir 'estado'
 Comprobar 'el estado responde' ($null -ne $e -and $null -ne $e.PSObject.Properties['wifi'])
+Comprobar 'sabe si hay microfono' ($null -ne $e -and $null -ne $e.PSObject.Properties['micro'])
+if ($null -ne $e.micro) {
+  Comprobar 'silencia el microfono' ((Pedir 'micro') -ne $e.micro)
+  Comprobar 'y lo deja como estaba' ((Pedir 'micro') -eq $e.micro)
+}
 $t = Pedir 'trafico'
 Comprobar 'mide la red' ($t.baja -gt 0)
 $priv = Pedir 'privacidad'

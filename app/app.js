@@ -46,10 +46,15 @@ const iconos = {
   portapapeles: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
   bandeja: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>',
   mas: '<path d="M12 5v14M5 12h14"/>',
+  micro: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+  microNo: '<path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.7"/><path d="M5 11a7 7 0 0 0 11.3 5.5M19 11a7 7 0 0 1-.6 2.8M12 18v4M3 3l18 18"/>',
+  auriculares: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+  auricularesNo: '<path d="M3 18v-6a9 9 0 0 1 2.6-6.3M9 3.500a9 9 0 0 1 12 8.500v4"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3zM3 3l18 18"/>',
+  colgar: '<path d="M12 9c-3.200 0-6.200.8-8.600 2.200A2.800 2.800 0 0 0 2 13.700V15a1.500 1.500 0 0 0 1.900 1.400l3-.8A1.500 1.500 0 0 0 8 14.200v-1.700a14 14 0 0 1 8 0v1.700a1.500 1.500 0 0 0 1.100 1.400l3 .8A1.500 1.500 0 0 0 22 15v-1.300a2.800 2.800 0 0 0-1.400-2.500A17 17 0 0 0 12 9z"/>',
   papelera: '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>'
 }
 
-const rellenos = ['play', 'pausa', 'anterior', 'siguiente', 'rayo', 'parar']
+const rellenos = ['play', 'pausa', 'anterior', 'siguiente', 'rayo', 'parar', 'colgar']
 
 function icono(nombre) {
   const relleno = rellenos.includes(nombre)
@@ -102,6 +107,7 @@ function poner(nuevo) {
   if (nuevo === 'bandeja') cargarBandeja()
   moverBarras()
   if (nuevo === 'temporizador') abrirTemporizador()
+  if (typeof seguirLetra === 'function') seguirLetra()
 }
 
 function sobreCirculo(x, y, caja) {
@@ -163,10 +169,15 @@ todos('.cabecera .hora').forEach(el => el.addEventListener('click', () => poner(
 sistema.alCursor(comprobarRaton)
 
 isla.addEventListener('click', () => {
+  if (estado === 'notif' && accionNotif) {
+    accionNotif()
+    return poner('reposo')
+  }
   if (estado === 'notif' || estado === 'bat') return poner(raton ? 'hover' : 'reposo')
   if (['hover', 'reposo', 'aviso', 'vol'].includes(estado)) {
     clearTimeout(espera)
     if (tiempoActivo.modo && estado !== 'aviso') return poner('temporizador')
+    if (enLlamada() && estado !== 'aviso') return poner('discord')
     poner(musica.activo ? 'musica' : 'panel')
   }
 })
@@ -342,12 +353,17 @@ function pintarAvance() {
   if (isla.classList.contains('modo-circulo') && estado === 'reposo') pintarProgreso()
 }
 
+// segundos de canción, contando lo que ha pasado desde la última respuesta de Windows
+function dondeVa() {
+  const m = musica
+  const posicion = (m.posicion || 0) + (m.reproduciendo ? (Date.now() - recibido) / 1000 : 0)
+  return m.duracion ? Math.min(posicion, m.duracion) : posicion
+}
+
 function pintarProgreso() {
   const m = musica
   const duracion = m.duracion || 0
-  let posicion = m.posicion || 0
-  if (m.reproduciendo) posicion += (Date.now() - recibido) / 1000
-  if (duracion) posicion = Math.min(posicion, duracion)
+  const posicion = dondeVa()
   document.getElementById('t-actual').textContent = minutos(posicion)
   document.getElementById('t-total').textContent = duracion ? '-' + minutos(duracion - posicion) : '0:00'
   const avance = duracion ? (posicion / duracion * 100) + '%' : '0%'
@@ -377,6 +393,7 @@ async function actualizarMusica() {
   musica = datos
   recibido = Date.now()
   pintarMusica()
+  if (typeof seguirLetra === 'function') seguirLetra()
   if (nueva && !primeraVez && datos.reproduciendo && estado === 'reposo') mostrarAviso()
   primeraVez = false
 }
@@ -456,6 +473,21 @@ botonMute.addEventListener('click', async () => {
   if (silenciado !== null) pintarMute(silenciado)
 })
 
+const botonMicro = document.getElementById('btn-micro')
+
+function pintarMicro(callado) {
+  // sin micrófono no hay nada que silenciar
+  botonMicro.disabled = callado == null
+  botonMicro.classList.toggle('callado', Boolean(callado))
+  botonMicro.innerHTML = icono(callado ? 'microNo' : 'micro')
+  botonMicro.title = callado == null ? 'No hay micrófono' : callado ? 'Activar el micrófono del PC' : 'Silenciar el micrófono del PC'
+}
+
+botonMicro.addEventListener('click', async () => {
+  const callado = await sistema.micro()
+  if (callado !== null) pintarMicro(callado)
+})
+
 const botonCafe = document.getElementById('btn-cafe')
 botonCafe.addEventListener('click', async () => {
   const activo = await sistema.cafe(!botonCafe.classList.contains('on'))
@@ -471,6 +503,7 @@ async function cargarEstado() {
     pintarDeslizador(volumen)
   }
   pintarMute(datos.mute)
+  pintarMicro(datos.micro)
   const filaBrillo = document.getElementById('fila-brillo')
   filaBrillo.classList.toggle('apagado', datos.brillo == null)
   if (!tocandoBrillo && datos.brillo != null) {

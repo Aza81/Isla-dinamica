@@ -1,8 +1,11 @@
-const { app, BrowserWindow, ipcMain, screen, shell, Tray, Menu, dialog, nativeImage, session, globalShortcut, clipboard, powerSaveBlocker } = require('electron')
+const { app, BrowserWindow, ipcMain, screen, shell, Tray, Menu, dialog, nativeImage, session, globalShortcut, clipboard, powerSaveBlocker, safeStorage } = require('electron')
 const { spawn, execFileSync } = require('child_process')
 const path = require('path')
 const fs = require('fs')
 const os = require('os')
+const { letra } = require('./letras')
+const crearDiscord = require('./discord')
+const crearActualizador = require('./actualizar')
 
 const ANCHO = 560
 const ALTO = 490
@@ -43,7 +46,16 @@ process.on('uncaughtException', () => {
 })
 
 const unica = app.requestSingleInstanceLock()
-if (!unica) app.quit()
+if (!unica) {
+  // Abrir Isla dos veces la cierra (así funciona Ctrl + 0). Pero recién instalada, la que estaba abierta
+  // es la versión de antes: se le deja cerrarse y se abre esta.
+  if (leerConfig().version !== app.getVersion() && !process.argv.includes('--relevo')) {
+    setTimeout(() => {
+      app.relaunch({ args: ['--relevo'] })
+      app.exit(0)
+    }, 2500)
+  } else app.quit()
+}
 
 function arrancarHelper() {
   buffer = ''
@@ -101,8 +113,19 @@ function viva(win) {
 function colocar() {
   if (!viva(ventana)) return
   const { bounds } = screen.getPrimaryDisplay()
-  ventana.setBounds({ x: Math.round(bounds.x + (bounds.width - ANCHO) / 2), y: bounds.y, width: ANCHO, height: ALTO })
+  const ancho = Math.round(ANCHO * escala)
+  ventana.setBounds({ x: Math.round(bounds.x + (bounds.width - ancho) / 2), y: bounds.y, width: ancho, height: Math.round(ALTO * escala) })
 }
+
+// tamaño de la isla: la ventana crece con ella
+const acotar = valor => Math.min(1.4, Math.max(.8, Number(valor) || 1))
+let escala = acotar(leerConfig().escala)
+ipcMain.on('escala', (e, valor) => {
+  if (acotar(valor) === escala) return
+  escala = acotar(valor)
+  guardarConfig({ escala })
+  colocar()
+})
 
 function crearVentana() {
   ventana = new BrowserWindow({
@@ -304,7 +327,9 @@ const destinos = {
   bluetooth: 'ms-settings:bluetooth',
   ajustes: 'ms-settings:',
   captura: 'ms-screenclip:',
-  calculadora: 'calculator:'
+  calculadora: 'calculator:',
+  discordDev: 'https://discord.com/developers/applications',
+  discordApp: 'discord://-/channels/@me'
 }
 
 ipcMain.on('raton', (e, dentro) => viva(ventana) && ventana.setIgnoreMouseEvents(!dentro))
@@ -350,6 +375,66 @@ ipcMain.handle('estado', () => pedir('estado'))
 ipcMain.handle('puertos', () => pedir('puertos'))
 ipcMain.handle('matar', (e, proc) => pedir('matar', Math.round(proc)))
 ipcMain.handle('mute', () => pedir('mute'))
+ipcMain.handle('micro', () => pedir('micro'))
+
+// ---- letra de la canción ----
+ipcMain.handle('letra', (e, cancion) => letra(cancion || {}).catch(() => null))
+
+// ---- Discord: el permiso se guarda cifrado con la cuenta de Windows ----
+let discordEnMemoria = null
+
+function leerDiscord() {
+  if (discordEnMemoria) return discordEnMemoria
+  try {
+    discordEnMemoria = JSON.parse(safeStorage.decryptString(Buffer.from(leerConfig().discord, 'base64')))
+  } catch {
+    discordEnMemoria = {}
+  }
+  return discordEnMemoria
+}
+
+function guardarDiscord(datos) {
+  discordEnMemoria = datos
+  // si Windows no puede cifrar, no se escribe: habría que volver a conectar al abrir Isla
+  const guardable = datos.cliente && safeStorage.isEncryptionAvailable()
+  guardarConfig({ discord: guardable ? safeStorage.encryptString(JSON.stringify(datos)).toString('base64') : null })
+}
+
+const alaIsla = (canal, ...datos) => viva(ventana) && ventana.webContents.send(canal, ...datos)
+const discord = crearDiscord({
+  leer: leerDiscord,
+  guardar: guardarDiscord,
+  avisar: estado => alaIsla('discord', estado),
+  cara: (id, imagen) => alaIsla('discordCara', id, imagen),
+  llamada: quien => alaIsla('discordLlamada', quien)
+})
+ipcMain.handle('discord', () => discord.estado())
+ipcMain.handle('discordMandar', (e, que) => discord.mandar(que))
+ipcMain.on('discordVincular', (e, cliente, secreto) => discord.vincular(cliente, secreto))
+ipcMain.on('discordOlvidar', () => {
+  discord.olvidar()
+  alaIsla('discord', discord.estado())
+})
+
+// ---- actualizaciones ----
+const actualizador = crearActualizador({
+  automatico: () => leerConfig().actualizar !== false,
+  avisar: estado => alaIsla('actualizacion', estado)
+})
+ipcMain.handle('actualizacion', () => actualizador.estado())
+ipcMain.on('actualizar', () => actualizador.aplicar())
+ipcMain.handle('actualizarSolo', (e, activo) => {
+  if (typeof activo === 'boolean') guardarConfig({ actualizar: activo })
+  return leerConfig().actualizar !== false
+})
+// solo una vez tras cambiar de versión, y nunca la primera vez que se instala
+const yaEstaba = Boolean(leerConfig().version || leerConfig().accesoCreado)
+ipcMain.handle('versionEstrenada', () => {
+  const { version } = leerConfig()
+  if (version === app.getVersion()) return ''
+  guardarConfig({ version: app.getVersion() })
+  return yaEstaba ? app.getVersion() : ''
+})
 ipcMain.on('volumen', (e, valor) => pedir('volumen', Math.round(valor)))
 ipcMain.on('brillo', (e, valor) => pedir('brillo', Math.round(valor)))
 ipcMain.on('tecla', (e, nombre) => ['play', 'next', 'prev'].includes(nombre) && pedir('control', nombre))
@@ -462,7 +547,7 @@ let vecesCompleta = 0
 async function mirarVentanas() {
   if (!viva(ventana)) return null
   const caja = ventana.getBounds()
-  const dip = { x: Math.round(caja.x + caja.width / 2 - 70), y: caja.y + 4, width: 140, height: 34 }
+  const dip = { x: Math.round(caja.x + caja.width / 2 - 70 * escala), y: caja.y + 4, width: Math.round(140 * escala), height: Math.round(34 * escala) }
   const r = screen.dipToScreenRect ? screen.dipToScreenRect(null, dip) : dip
   // null = Windows no ha contestado a tiempo: se queda como estaba
   const datos = await pedir('vigila', `${r.x} ${r.y} ${r.width} ${r.height} ${process.pid}`)
@@ -735,6 +820,8 @@ app.whenReady().then(() => {
   globalShortcut.register(TECLA_MINI, alternarMini)
   crearAccesoDirecto()
   repararInicio()
+  ventana.webContents.once('did-finish-load', discord.empezar)
+  actualizador.empezar()
   screen.on('display-metrics-changed', colocar)
   screen.on('display-added', colocar)
   screen.on('display-removed', colocar)
@@ -747,6 +834,7 @@ app.on('will-quit', () => {
 
 app.on('before-quit', () => {
   saliendo = true
+  discord.parar()
   if (helper) helper.kill()
   if (procesoRed) procesoRed.kill()
 })

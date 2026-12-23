@@ -1,0 +1,217 @@
+// Letra, Discord y temas, de punta a punta y sin salir de este PC:
+// un Discord de mentira en el canal local, y las respuestas de internet inventadas.
+// Con CAPTURAS=carpeta guarda además una imagen de cada pantalla.
+const fs = require('fs')
+const net = require('net')
+const os = require('os')
+const path = require('path')
+const { app, BrowserWindow, ipcMain } = require('electron')
+
+const datos = fs.mkdtempSync(path.join(os.tmpdir(), 'isla-prueba-'))
+app.setPath('userData', datos)
+if (process.platform !== 'win32') process.env.XDG_RUNTIME_DIR = datos
+const errores = []
+const falla = (bien, que) => {
+  console.log(bien ? 'ok   ' : 'FALLO', que)
+  if (!bien) errores.push(que)
+}
+
+// ---- internet inventado ----
+const pedidos = []
+const LETRA = '[00:01.00]Primera línea de prueba\n[00:03.00]Segunda línea de prueba\n[00:05.00]\n[00:06.00][00:09.00]Línea que se repite'
+let faltaPublico = true
+global.fetch = async (url, opciones = {}) => {
+  url = String(url)
+  pedidos.push(url)
+  const json = (d, status = 200) => ({ ok: status < 400, status, json: async () => d })
+  if (url.includes('lrclib.net/api/get')) return json({}, 404)
+  if (url.includes('lrclib.net/api/search')) {
+    const p = new URL(url).searchParams
+    if (p.get('track_name') !== 'Canción' || p.get('artist_name') !== 'Grupo') return json([])
+    return json([{ duration: 200, syncedLyrics: '[00:01.00]Otra versión' }, { duration: 61, syncedLyrics: LETRA }])
+  }
+  if (url.includes('oauth2/token')) {
+    const p = new URLSearchParams(opciones.body)
+    if (faltaPublico && !p.get('client_secret')) return json({ error: 'invalid_client' }, 401)
+    return json({ access_token: 'ficha', refresh_token: 'otra' })
+  }
+  return json({}, 404)
+}
+
+// ---- Discord inventado ----
+const tubo = process.platform === 'win32' ? '\\\\?\\pipe\\discord-ipc-0' : path.join(datos, 'discord-ipc-0')
+let cliente = null
+let voz = { mute: false, deaf: false }
+let canal = null
+const recibidas = []
+const persona = (id, nombre, mute = false) => ({ nick: nombre, user: { id, username: nombre }, voice_state: { self_mute: mute } })
+function mandar(m) {
+  const c = Buffer.from(JSON.stringify(m))
+  const h = Buffer.alloc(8)
+  h.writeInt32LE(1, 0)
+  h.writeInt32LE(c.length, 4)
+  // partido a propósito: por el tubo los mensajes no llegan enteros
+  cliente.write(Buffer.concat([h, c.subarray(0, 5)]))
+  setTimeout(() => cliente.write(c.subarray(5)), 0)
+}
+let cola = Promise.resolve()
+const evento = (evt, data) => cola = cola.then(() => new Promise(r => {
+  mandar({ cmd: 'DISPATCH', evt, data })
+  setTimeout(r, 5)
+}))
+net.createServer(s => {
+  cliente = s
+  let b = Buffer.alloc(0)
+  s.on('error', () => {})
+  s.on('data', t => {
+    b = Buffer.concat([b, t])
+    while (b.length >= 8 && b.length >= 8 + b.readInt32LE(4)) {
+      const op = b.readInt32LE(0)
+      const m = JSON.parse(b.subarray(8, 8 + b.readInt32LE(4)))
+      b = b.subarray(8 + b.readInt32LE(4))
+      if (op === 0) {
+        evento('READY', { v: 1 })
+        continue
+      }
+      recibidas.push(m)
+      let data = {}
+      if (m.cmd === 'AUTHORIZE') data = { code: 'codigo' }
+      if (m.cmd === 'AUTHENTICATE') data = { user: { id: '1' } }
+      if (m.cmd === 'GET_VOICE_SETTINGS') data = voz
+      if (m.cmd === 'SET_VOICE_SETTINGS') data = voz = { ...voz, ...m.args }
+      if (m.cmd === 'GET_SELECTED_VOICE_CHANNEL') data = canal
+      if (m.cmd === 'SELECT_VOICE_CHANNEL') data = canal = null
+      cola = cola.then(() => new Promise(r => {
+        mandar({ cmd: m.cmd, nonce: m.nonce, evt: null, data })
+        setTimeout(r, 5)
+      }))
+    }
+  })
+}).listen(tubo)
+
+app.on('web-contents-created', (e, wc) => wc.on('console-message', d => d.level === 'error' && errores.push(d.message)))
+app.on('browser-window-created', (e, v) => {
+  v.loadFile = () => v.loadURL(require('url').pathToFileURL(path.join(__dirname, '..', 'app', 'index.html')).href)
+})
+require('../app/main.js')
+process.removeAllListeners('uncaughtException')
+process.on('uncaughtException', e => errores.push(e.stack))
+
+const cancion = { activo: true, reproduciendo: true, titulo: 'Grupo - Canción (Official Video)', artista: 'GrupoVEVO', duracion: 60, posicion: 0, numeroPortada: 0 }
+const inicio = Date.now()
+let suena = false
+ipcMain.removeHandler('media')
+ipcMain.handle('media', () => suena ? { ...cancion, posicion: (Date.now() - suena) / 1000 } : { activo: false })
+
+const espera = ms => new Promise(r => setTimeout(r, ms))
+app.whenReady().then(async () => {
+  try {
+    await espera(4000)
+    const v = BrowserWindow.getAllWindows()[0]
+    const j = x => v.webContents.executeJavaScript(x)
+    const hasta = async (x, ms = 4000) => {
+      for (const fin = Date.now() + ms; Date.now() < fin; await espera(60)) if (await j(x)) return true
+      return false
+    }
+    const foto = async nombre => {
+      if (!process.env.CAPTURAS) return
+      await espera(700)
+      fs.writeFileSync(path.join(process.env.CAPTURAS, nombre + '.png'), (await v.webContents.capturePage()).toPNG())
+    }
+
+    // ---- letra ----
+    suena = Date.now()
+    await j("poner('musica')")
+    falla(await hasta("cinta.querySelector('.ahora')?.textContent === 'Primera línea de prueba'"), 'la letra empieza en su línea, y elige la versión que dura lo mismo')
+    falla(await hasta("cinta.querySelector('.ahora')?.textContent === 'Segunda línea de prueba'"), 'pasa a la línea siguiente a su hora')
+    await foto('musica-letra')
+    falla(await j('lineas.length') === 5, 'una línea con dos marcas sale dos veces')
+    falla(await hasta("cinta.querySelector('.ahora')?.textContent === '♪'"), 'los silencios se marcan')
+    await j("ajustes.letraReposo = true; guardarAjustes(); poner('reposo')")
+    falla(await hasta("isla.classList.contains('con-letra-reposo') && letraReposo.textContent === 'Línea que se repite'", 6000), 'la letra sale con la isla cerrada')
+    await foto('reposo-letra')
+    const pedidosLetra = pedidos.filter(u => u.includes('lrclib')).length
+    await j('ajustes.letra = false; guardarAjustes()')
+    falla(!await j("isla.classList.contains('con-letra') || isla.classList.contains('con-letra-reposo')"), 'se puede apagar')
+    await j('ajustes.letra = true; ajustes.letraReposo = false; guardarAjustes()')
+    falla(pedidos.filter(u => u.includes('lrclib')).length === pedidosLetra, 'no vuelve a pedir una letra que ya tiene')
+    suena = false
+    await espera(2800)
+
+    // ---- Discord ----
+    await j("poner('discord')")
+    await foto('discord-pasos')
+    await j("sistema.discordVincular('hola', '')")
+    falla(await hasta("/solo números/.test(dc.sub.textContent)"), 'avisa si el Application ID está mal')
+    await j("sistema.discordVincular('123456789012345678', '')")
+    falla(await hasta("/Client Secret/.test(dc.sub.textContent) && !dc.secreto.hidden"), 'si Discord pide el secreto, lo explica')
+    faltaPublico = false
+    await j("sistema.discordVincular('123456789012345678', '')")
+    falla(await hasta('voz.vinculado && voz.conectado'), 'se conecta')
+    const permiso = recibidas.filter(m => m.cmd === 'AUTHORIZE').pop().args
+    falla(permiso.code_challenge_method === 'S256' && permiso.code_challenge.length === 43, 'pide el permiso con PKCE')
+    falla(await j("orden.includes('discord')"), 'la pantalla aparece entre las flechas')
+    if (process.platform === 'win32') falla(!fs.readFileSync(path.join(datos, 'config.json'), 'utf8').includes('ficha'), 'el permiso se guarda cifrado')
+
+    canal = { id: '9', name: 'Sala de prueba', voice_states: [persona('1', 'Yo'), persona('2', 'Ana'), persona('3', 'Leo', true)] }
+    evento('VOICE_CHANNEL_SELECT', { channel_id: '9' })
+    falla(await hasta('voz.gente.length === 3'), 've quién está en el canal')
+    await espera(300)
+    evento('SPEAKING_START', { user_id: '2' })
+    falla(await hasta("document.querySelectorAll('.dc-persona.habla').length === 1"), 'marca a quien habla')
+    await foto('discord-canal')
+    await j("poner('reposo')")
+    falla(await j("isla.classList.contains('con-voz') && vozReposo.textContent") === 'Ana', 'en reposo enseña su nombre')
+    await espera(5200)
+    await foto('reposo-voz')
+    evento('SPEAKING_STOP', { user_id: '2' })
+    falla(await hasta("!isla.classList.contains('con-voz')"), 'y lo quita al callarse')
+    evento('SPEAKING_START', { user_id: '1' })
+    await espera(400)
+    falla(!await j("isla.classList.contains('con-voz')"), 'no te enseña a ti mismo')
+    await j('dc.mute.click()')
+    falla(await hasta("dc.mute.classList.contains('callado')") && voz.mute, 'te silencia')
+    await j('dc.mute.click()')
+    falla(await hasta("!dc.mute.classList.contains('callado')") && !voz.mute, 'y te vuelve a activar')
+    await j("poner('reposo')")
+    evento('NOTIFICATION_CREATE', { channel_id: '5', title: 'Ana', body: 'x', message: { type: 3 } })
+    falla(await hasta("estado === 'notif' && notifTitulo.textContent === 'Ana' && Boolean(accionNotif)", 10000), 'avisa de una llamada')
+    await foto('llamada')
+    await j('ultimaLlamada = 0')
+    falla(await j("esLlamada({app:'Discord', titulo:'Ana', texto:'Llamada entrante'}) && !esLlamada({app:'Discord', titulo:'Ana', texto:'luego te llamo'})"), 'distingue una llamada de un mensaje')
+    await j('dc.colgar.click()')
+    falla(await hasta('!enLlamada()'), 'sale de la llamada')
+    cliente.destroy()
+    falla(await hasta('!voz.conectado && voz.vinculado'), 'aguanta que se cierre Discord')
+    await j('sistema.discordOlvidar()')
+    falla(await hasta("!voz.vinculado && !orden.includes('discord')"), 'se puede desconectar')
+
+    // ---- temas ----
+    await espera(500)
+    await j("poner('ajustes')")
+    await j("Object.assign(ajustes, { tamano: 130, transparencia: 40, fondo: 'noche', tema: 'propio', tono: 320 }); guardarAjustes()")
+    await espera(900)
+    const caja = await j("(c => [c.left, c.right, c.bottom, innerWidth, innerHeight])(isla.getBoundingClientRect())")
+    console.log('caja', caja.map(Math.round).join(' '), 'ventana', JSON.stringify(v.getBounds()))
+    falla(caja[0] >= 0 && caja[1] <= caja[3] && caja[2] <= caja[4] && Math.abs(caja[1] - caja[0] - 420 * 1.3) < 3, 'al 130 % cabe entera')
+    falla(await j("getComputedStyle(document.querySelector('.interior')).backgroundColor") === 'rgba(9, 18, 44, 0.6)', 'color y transparencia')
+    falla(/^#[0-9a-f]{6}$/.test(await j("isla.style.getPropertyValue('--acento')")), 'color propio')
+    await j("document.querySelector('.v-ajustes').scrollTop = 330")
+    await foto('ajustes')
+    await j("poner('panel')")
+    await foto('panel-tema')
+    // el ratón sigue acertando con la isla ampliada
+    await j('comprobarRaton(280 * 1.3, 200 * 1.3)')
+    falla(await j('raton') === true, 'el ratón acierta con otro tamaño')
+    await j("Object.assign(ajustes, { tamano: 80 }); guardarAjustes(); poner('reposo')")
+    await espera(700)
+    falla(v.getBounds().width === 448, 'al 80 % la ventana encoge')
+    await j("Object.assign(ajustes, { tamano: 100, transparencia: 0, fondo: 'negro', tema: 'azul' }); guardarAjustes(); poner('panel')")
+    await foto('panel')
+    falla(typeof await j("document.getElementById('aj-version-num').textContent") === 'string' && /^Isla \d/.test(await j("document.getElementById('aj-version-num').textContent")), 'enseña la versión')
+  } catch (e) {
+    errores.push(e.stack)
+  }
+  console.log(errores.length ? 'FALLOS:\n' + errores.join('\n') : `Todo bien en ${Math.round((Date.now() - inicio) / 1000)} s`)
+  app.exit(errores.length ? 1 : 0)
+})

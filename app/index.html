@@ -20,6 +20,8 @@
       <img class="mini-portada portada-img" alt="">
       <span class="hora"></span>
       <span class="emoji-isla"></span>
+      <span class="voz-reposo"><img alt=""><b></b></span>
+      <span class="letra-reposo"></span>
       <span class="tp-reposo"><span data-ico="arena"></span><b></b></span>
       <div class="barras"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
@@ -51,7 +53,7 @@
         <button data-ir="-1" data-ico="izquierda"></button>
         <div class="centro">
           <span class="hora"></span>
-          <div class="puntos"><i data-v="panel"></i><i data-v="musica"></i><i data-v="tiempo"></i><i data-v="calendario"></i><i data-v="temporizador"></i><i data-v="red"></i><i data-v="portapapeles"></i><i data-v="bandeja"></i><i data-v="uso"></i><i data-v="camara"></i></div>
+          <div class="puntos"><i data-v="panel"></i><i data-v="musica"></i><i data-v="tiempo"></i><i data-v="calendario"></i><i data-v="temporizador"></i><i data-v="red"></i><i data-v="portapapeles"></i><i data-v="bandeja"></i><i data-v="uso"></i><i data-v="discord" hidden></i><i data-v="camara"></i></div>
         </div>
         <button data-ir="1" data-ico="derecha"></button>
       </div>
@@ -84,6 +86,7 @@
       </div>
       <div class="botones">
         <button class="redondo" id="btn-mute" data-ico="volumen" title="Silencio"></button>
+        <button class="redondo" id="btn-micro" data-ico="micro" title="Silenciar el micrófono del PC"></button>
         <button class="redondo" id="btn-cafe" data-ico="cafe" title="No dejar que el PC se duerma"></button>
         <button class="redondo" id="btn-molestar" data-ico="lunita" title="No molestar durante 1 hora"></button>
         <button class="redondo" data-vista="temporizador" data-ico="crono" title="Temporizador"></button>
@@ -133,6 +136,7 @@
         <div class="barra"><b></b></div>
         <span id="t-total">0:00</span>
       </div>
+      <div class="letra" id="letra"><div class="letra-cinta" id="letra-cinta"></div></div>
       <div class="sin-musica">
         <span data-ico="musica"></span>
         <p>No suena nada ahora mismo</p>
@@ -216,9 +220,18 @@
       </div>
       <small class="aj-seccion">Color de acento</small>
       <div class="colores" id="colores"></div>
+      <label class="tono" id="fila-tono"><input type="range" id="tono" min="0" max="359" aria-label="Tu color"></label>
+      <small class="aj-seccion">Color de la isla</small>
+      <div class="colores" id="fondos"></div>
+      <div class="tarjeta regletas">
+        <label class="regleta"><span>Tamaño</span><input type="range" id="tamano" min="80" max="140" step="5"><em id="tamano-txt"></em></label>
+        <label class="regleta"><span>Transparencia</span><input type="range" id="transparencia" min="0" max="60" step="5"><em id="transparencia-txt"></em></label>
+      </div>
       <div class="tarjeta opciones">
         <label class="opcion"><span>Brillo de color con la música</span><input type="checkbox" data-ajuste="aura"><i class="interruptor"></i></label>
         <label class="opcion"><span>Fondo con la carátula</span><input type="checkbox" data-ajuste="ambiente"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Letra de la canción<small class="nota-gris">Busca en lrclib.net por título y artista</small></span><input type="checkbox" data-ajuste="letra"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Letra también con la isla cerrada</span><input type="checkbox" data-ajuste="letraReposo"><i class="interruptor"></i></label>
         <label class="opcion"><span>Borde de color en la isla</span><input type="checkbox" data-ajuste="borde"><i class="interruptor"></i></label>
         <label class="opcion"><span>Modo juego<small class="nota-gris">Se esconde y casi se para con algo a pantalla completa</small></span><input type="checkbox" data-ajuste="juego"><i class="interruptor"></i></label>
         <label class="opcion"><span>Solo en el escritorio<small class="nota-gris">Se oculta si una ventana la tapa</small></span><input type="checkbox" data-ajuste="soloEscritorio"><i class="interruptor"></i></label>
@@ -230,6 +243,9 @@
         <label class="opcion"><span>Punto de micrófono y cámara<small class="nota-gris">Naranja: micrófono · Verde: cámara</small></span><input type="checkbox" data-ajuste="privacidad"><i class="interruptor"></i></label>
         <label class="opcion"><span>Copiar respuestas de Claude<small class="nota-gris">Copia el texto de la notificación de la app de Claude</small></span><input type="checkbox" data-ajuste="claudeCopia"><i class="interruptor"></i></label>
         <label class="opcion"><span>Historial del portapapeles</span><input type="checkbox" data-ajuste="portapapeles"><i class="interruptor"></i></label>
+        <button class="opcion" id="aj-discord"><span>Discord<small class="nota-gris" id="aj-discord-txt">Sin conectar</small></span><span class="flecha" data-ico="derecha"></span></button>
+        <label class="opcion"><span>Actualizar sola</span><input type="checkbox" id="aj-actualizar"><i class="interruptor"></i></label>
+        <button class="opcion" id="aj-version"><span><b id="aj-version-num"></b><small class="nota-gris" id="aj-version-txt"></small></span><em id="aj-version-boton"></em></button>
         <label class="opcion"><span>Iniciar con Windows</span><input type="checkbox" id="aj-inicio"><i class="interruptor"></i></label>
       </div>
       <p class="aj-salud" id="aj-salud"></p>
@@ -327,6 +343,33 @@
       <div class="tarjeta ban-lista" id="ban-lista"></div>
     </div>
 
+    <div class="vista v-discord">
+      <div class="red-cabeza">
+        <span class="red-icono" data-ico="auriculares"></span>
+        <div class="red-titulos">
+          <strong id="dc-titulo">Discord</strong>
+          <small id="dc-sub"></small>
+        </div>
+      </div>
+      <div class="tarjeta dc-pasos" id="dc-pasos">
+        <p><b>1</b><span>Crea una aplicación gratis en Discord, con el nombre que quieras.</span><button id="dc-abrir">Abrir</button></p>
+        <p><b>2</b><span>En «OAuth2» activa «Public Client», añade esta dirección en «Redirects» y guarda.</span><button id="dc-copiar">Copiar</button></p>
+        <p><b>3</b><span>Copia su «Application ID» y pégalo aquí.</span></p>
+        <div class="dc-campos">
+          <input id="dc-cliente" class="campo" placeholder="Application ID" inputmode="numeric" spellcheck="false" autocomplete="off">
+          <input id="dc-secreto" class="campo" type="password" placeholder="Client Secret" spellcheck="false" autocomplete="off" hidden>
+          <button id="dc-conectar">Conectar</button>
+        </div>
+      </div>
+      <div class="tarjeta dc-gente" id="dc-gente"></div>
+      <div class="dc-botones" id="dc-botones">
+        <button class="redondo" id="dc-mute" title="Silenciarte en Discord"></button>
+        <button class="redondo" id="dc-sordo" title="Dejar de oír"></button>
+        <button class="redondo colgar" id="dc-colgar" data-ico="colgar" title="Salir de la llamada"></button>
+      </div>
+      <button class="dc-olvidar" id="dc-olvidar">Desconectar Isla de Discord</button>
+    </div>
+
     <div class="vista v-camara">
       <div class="visor">
         <video autoplay muted playsinline></video>
@@ -360,5 +403,8 @@
 <script src="ajustes.js"></script>
 <script src="temporizador.js"></script>
 <script src="extras.js"></script>
+<script src="letra.js"></script>
+<script src="voz.js"></script>
+<script src="version.js"></script>
 </body>
 </html>

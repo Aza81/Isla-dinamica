@@ -1,13 +1,15 @@
 name: Pruebas en Windows
 on:
   push:
+    branches: ['**']
   pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,8 +22,26 @@ jobs:
         run: npm run prueba:ayudante
       - name: Arranque de la isla
         run: npm run prueba:arranque
-      - name: Consumo, comparado con la 1.1
+      - name: Letra, Discord y temas
+        run: npm run prueba:novedades
+      - name: Consumo, comparado con la 1.2
         run: |
-          git worktree add ../anterior v1.1.0
+          git worktree add ../anterior v1.2.0
           npx electron pruebas/rendimiento.js ../anterior/app
           npx electron pruebas/rendimiento.js app
+      - name: Crear el instalador
+        run: npm run instalador
+      - name: Crear una versión más nueva, solo para probar
+        run: npx electron-builder --win nsis --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=dist-nueva
+      - name: Instalar, actualizar y desinstalar
+        run: npm run prueba:instalador
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          retention-days: 5
+          compression-level: 0
+          path: |
+            dist/Instalar-Isla-*.exe
+            dist/Instalar-Isla-*.exe.blockmap
+            dist/Isla-*.zip
+            dist/latest.yml

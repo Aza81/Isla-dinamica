@@ -1,14 +1,23 @@
 {
   "name": "isla",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Dynamic Island para Windows",
+  "author": "Aza81",
+  "homepage": "https://github.com/Aza81/Isla-dinamica",
   "main": "app/main.js",
   "scripts": {
+    "postinstall": "npm install --prefix app --no-audit --no-fund",
     "start": "electron app",
+    "instalador": "electron-builder --win --publish never",
     "prueba:ayudante": "powershell -NoProfile -ExecutionPolicy Bypass -File pruebas/ayudante.ps1",
     "prueba:arranque": "electron pruebas/arranque.js",
+    "prueba:novedades": "electron pruebas/novedades.js",
+    "prueba:instalador": "powershell -NoProfile -ExecutionPolicy Bypass -File pruebas/instalador.ps1",
     "prueba:consumo": "electron pruebas/rendimiento.js"
   },
-  "devDependencies": { "electron": "39.8.10" }
+  "devDependencies": {
+    "electron": "39.8.10",
+    "electron-builder": "26.18.0"
+  }
 }

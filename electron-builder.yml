@@ -1,0 +1,29 @@
+appId: com.azabachect.isla
+productName: Isla
+copyright: Rafael Rubio (Azabachect)
+directories:
+  app: app
+  output: dist
+# helper.ps1 y red.ps1 tienen que ser archivos de verdad para PowerShell
+asar: false
+npmRebuild: false
+electronLanguages: [es, en-US]
+extraFiles:
+  - LEEME.txt
+win:
+  icon: app/icono.ico
+  target:
+    - { target: nsis, arch: x64 }
+    - { target: zip, arch: x64 }
+  artifactName: Isla-${version}.${ext}
+nsis:
+  oneClick: true
+  perMachine: false
+  # el acceso directo del escritorio lo crea Isla, con Ctrl + 0
+  createDesktopShortcut: false
+  artifactName: Instalar-Isla-${version}.${ext}
+  include: instalador/extra.nsh
+publish:
+  provider: github
+  owner: Aza81
+  repo: Isla-dinamica
