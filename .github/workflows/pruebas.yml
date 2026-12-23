@@ -26,6 +26,10 @@ jobs:
         run: npm run prueba:arranque
       - name: Letra, Discord y temas
         run: npm run prueba:novedades
+      # depende de un servicio de fuera: si falla se ve, pero no para lo demás
+      - name: Letra con LRCLIB de verdad
+        continue-on-error: true
+        run: node pruebas/letra-real.js
       - name: Consumo, comparado con la 1.2
         run: |
           git worktree add ../anterior v1.2.0
