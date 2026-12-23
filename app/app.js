@@ -44,6 +44,8 @@ const iconos = {
   subir: '<path d="M12 20V5M6 11l6-6 6 6"/>',
   rayo: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
   portapapeles: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  bandeja: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>',
+  mas: '<path d="M12 5v14M5 12h14"/>',
   papelera: '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>'
 }
 
@@ -65,7 +67,7 @@ escalonar('.v-camara > *')
 todos('.botones .redondo').forEach((el, i) => el.style.setProperty('--i', i + 4))
 todos('.pildora').forEach((el, i) => el.style.setProperty('--i', i + 9))
 
-const orden = ['panel', 'musica', 'tiempo', 'calendario', 'temporizador', 'red', 'portapapeles', 'uso', 'camara']
+const orden = ['panel', 'musica', 'tiempo', 'calendario', 'temporizador', 'red', 'portapapeles', 'bandeja', 'uso', 'camara']
 let estado = 'reposo'
 let raton = false
 let cerca = false
@@ -77,6 +79,8 @@ let musica = { activo: false }
 let recibido = Date.now()
 let ultimaClave = ''
 let primeraVez = true
+let numeroPortada = -1
+let portadaActual = null
 
 function poner(nuevo) {
   if (nuevo === estado) return
@@ -95,6 +99,8 @@ function poner(nuevo) {
   if (nuevo === 'red') cargarRed()
   if (nuevo === 'portapapeles') cargarPortapapeles()
   if (nuevo === 'uso') cargarUso()
+  if (nuevo === 'bandeja') cargarBandeja()
+  moverBarras()
   if (nuevo === 'temporizador') abrirTemporizador()
 }
 
@@ -154,7 +160,6 @@ todos('.campo').forEach(campo => {
 
 todos('.cabecera .hora').forEach(el => el.addEventListener('click', () => poner('calendario')))
 
-document.addEventListener('mousemove', evento => comprobarRaton(evento.clientX, evento.clientY))
 sistema.alCursor(comprobarRaton)
 
 isla.addEventListener('click', () => {
@@ -185,20 +190,72 @@ todos('[data-tecla]').forEach(boton => boton.addEventListener('click', () => {
   setTimeout(actualizarMusica, 400)
 }))
 
+// Con la isla escondida (juego a pantalla completa, ventana encima) casi todo se para.
+let visible = true
+const cada = (ms, funcion) => setInterval(() => visible && funcion(), ms)
+
+let minutoPintado = ''
+
 function reloj() {
   const ahora = new Date()
+  const minuto = `${ahora.toDateString()} ${ahora.getHours()}:${ahora.getMinutes()}`
+  if (minuto === minutoPintado) return
+  minutoPintado = minuto
   const hora = ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
   const fecha = ahora.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')
   todos('.hora').forEach(el => el.textContent = hora)
   todos('.fecha').forEach(el => el.textContent = fecha)
+}
+
+function agujas() {
+  // solo el dibujo del reloj tiene agujas, y solo se ve en reposo
+  if (estado !== 'reposo' || document.querySelector('.esfera').dataset.dibujo !== 'reloj' || isla.classList.contains('modo-iphone')) return
+  const ahora = new Date()
   const segundos = ahora.getHours() * 3600 + ahora.getMinutes() * 60 + ahora.getSeconds()
   isla.style.setProperty('--h', (segundos % 43200) / 120 + 'deg')
   isla.style.setProperty('--m', (segundos % 3600) / 10 + 'deg')
   isla.style.setProperty('--s', segundos * 6 + 'deg')
 }
 
+// las ondas de la música: 8 pasos por segundo en vez de 60, y solo las que se ven
+let barrasTimer = null
+let pasoBarras = 0
+
+function moverBarras() {
+  const anda = visible && musica.activo && musica.reproduciendo && ['reposo', 'aviso', 'musica'].includes(estado)
+  if (!anda) {
+    clearInterval(barrasTimer)
+    barrasTimer = null
+    return
+  }
+  if (barrasTimer) return
+  barrasTimer = setInterval(() => {
+    pasoBarras++
+    document.querySelectorAll(`.v-${estado} .barras i`).forEach((barra, i) => {
+      const alto = .28 + .72 * Math.abs(Math.sin(pasoBarras * (.31 + i * .083) + i * 1.7))
+      barra.style.transform = `scaleY(${alto.toFixed(2)})`
+    })
+  }, 125)
+}
+
+sistema.alCambiarVisible(ahora => {
+  visible = ahora
+  if (!visible) {
+    raton = cerca = false
+    if (!['reposo', 'camara'].includes(estado) && !escribiendo) poner('reposo')
+  } else {
+    reloj()
+    actualizarMusica()
+  }
+  moverBarras()
+})
+
 reloj()
-setInterval(reloj, 1000)
+agujas()
+cada(1000, () => {
+  reloj()
+  agujas()
+})
 
 navigator.getBattery().then(bateria => {
   const pintar = () => {
@@ -252,8 +309,17 @@ portadaGrande.addEventListener('load', () => {
   else sacarTinte(portadaGrande)
 })
 
+let firmaMusica = ''
+
 function pintarMusica() {
   const m = musica
+  const firma = [m.activo, m.reproduciendo, m.titulo, m.artista, numeroPortada].join('|')
+  if (firma === firmaMusica) {
+    if (estado === 'musica') pintarProgreso()
+    return
+  }
+  firmaMusica = firma
+  moverBarras()
   isla.dataset.sonando = m.activo ? '1' : '0'
   isla.dataset.reproduciendo = m.activo && m.reproduciendo ? '1' : '0'
   todos('.titulo').forEach(el => el.textContent = m.titulo || '')
@@ -271,6 +337,11 @@ function pintarMusica() {
   pintarProgreso()
 }
 
+function pintarAvance() {
+  // en reposo solo lo usa el anillo del círculo
+  if (isla.classList.contains('modo-circulo') && estado === 'reposo') pintarProgreso()
+}
+
 function pintarProgreso() {
   const m = musica
   const duracion = m.duracion || 0
@@ -284,18 +355,22 @@ function pintarProgreso() {
   isla.style.setProperty('--avance', avance)
 }
 
-setInterval(() => {
-  if (estado === 'musica') pintarProgreso()
-}, 250)
+cada(500, () => estado === 'musica' && pintarProgreso())
+cada(2000, pintarAvance)
 
 let pidiendoMusica = false
 
 async function actualizarMusica() {
   if (pidiendoMusica) return
   pidiendoMusica = true
-  const datos = await sistema.media()
+  const datos = await sistema.media(numeroPortada)
   pidiendoMusica = false
   if (!datos) return
+  if (datos.activo) {
+    if (!('portada' in datos)) datos.portada = musica.portada || portadaActual
+    portadaActual = datos.portada
+    numeroPortada = datos.numeroPortada
+  }
   const clave = datos.activo ? `${datos.titulo}|${datos.artista}` : ''
   const nueva = clave && clave !== ultimaClave
   ultimaClave = clave
@@ -314,8 +389,12 @@ function mostrarAviso() {
   }, 3800)
 }
 
-actualizarMusica()
-setInterval(actualizarMusica, 1200)
+// sonando se pregunta a menudo; en silencio o con la isla escondida, mucho menos
+async function seguirMusica() {
+  await actualizarMusica().catch(() => {})
+  setTimeout(seguirMusica, !visible ? 8000 : musica.activo && musica.reproduciendo ? 1300 : 2500)
+}
+seguirMusica()
 
 const volumen = document.getElementById('volumen')
 const brillo = document.getElementById('brillo')
@@ -402,9 +481,7 @@ async function cargarEstado() {
   document.getElementById('tile-wifi').classList.toggle('conectado', Boolean(datos.wifi))
 }
 
-setInterval(() => {
-  if (estado === 'panel') cargarEstado()
-}, 4000)
+cada(4000, () => estado === 'panel' && cargarEstado())
 
 const volNumero = document.querySelector('.vol-num')
 const volIcono = document.querySelector('.vol-ico')
@@ -428,9 +505,7 @@ isla.addEventListener('wheel', evento => {
 
 // sin esto, la rueda partía siempre de 50% hasta que abrías el panel
 cargarEstado()
-setInterval(() => {
-  if (raton && estado === 'reposo') cargarEstado()
-}, 10000)
+cada(10000, () => raton && estado === 'reposo' && cargarEstado())
 
 const video = document.querySelector('.visor video')
 const flash = document.querySelector('.flash')

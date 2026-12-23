@@ -34,9 +34,23 @@ $v.StartPosition = 'Manual'
 $v.SetBounds(100, 100, 400, 300)
 $v.Show()
 [System.Windows.Forms.Application]::DoEvents()
-Comprobar 'detecta una ventana encima' ((Pedir 'encima 200 200 50 20 1') -eq $true)
-Comprobar 'no inventa ventanas donde no hay' ((Pedir 'encima -9000 -9000 50 20 1') -eq $false)
-Comprobar 'no se cuenta a si misma' ((Pedir "encima 480 380 5 5 $PID") -is [bool])
+$r = Pedir 'vigila 200 200 50 20 1'
+Comprobar 'detecta una ventana encima' ($r.tapa -eq $true)
+Comprobar 'una ventana normal no es pantalla completa' ($r.completa -eq $false)
+Comprobar 'no inventa ventanas donde no hay' ((Pedir 'vigila -9000 -9000 50 20 1').tapa -eq $false)
+
+$v.WindowState = 'Maximized'
+$v.Activate()
+[System.Windows.Forms.Application]::DoEvents()
+Comprobar 'maximizada no es pantalla completa' ((Pedir 'vigila 200 200 50 20 1').completa -eq $false)
+$v.WindowState = 'Normal'
+$v.FormBorderStyle = 'None'
+$v.Bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+$v.TopMost = $true
+$v.Activate()
+[System.Windows.Forms.Application]::DoEvents()
+Comprobar 'reconoce un juego a pantalla completa' ((Pedir 'vigila 200 200 50 20 1').completa -eq $true)
+Comprobar 'no se cuenta a si misma' ((Pedir "vigila 200 200 50 20 $PID").completa -eq $false)
 $v.Close()
 
 $t = Pedir 'trafico'

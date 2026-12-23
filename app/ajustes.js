@@ -5,13 +5,12 @@ try {
 const FORMAS = ['pildora', 'circulo', 'iphone']
 const EMOJIS = ['😎', '😴', '🔥', '🎧', '☕', '🌙', '✨', '😊']
 const TEMAS = { azul: '#0a84ff', verde: '#30d158', naranja: '#ff9f0a', rojo: '#ff453a', rosa: '#ff375f', morado: '#bf5af2', cielo: '#64d2ff', blanco: '#f2f2f7' }
-const ajustes = { forma: guardado.circulo ? 'circulo' : 'pildora', aura: true, ambiente: true, dibujo: 'reloj', emoji: '😎', tema: 'azul', borde: false, notis: true, bateria: true, portapapeles: true, claudeCopia: false, notisTapada: true, soloEscritorio: false, ocultarWindows: true, recordatorios: true, privacidad: true, ...guardado }
+const ajustes = { forma: guardado.circulo ? 'circulo' : 'pildora', aura: true, ambiente: true, dibujo: 'reloj', emoji: '😎', tema: 'azul', borde: false, notis: true, bateria: true, portapapeles: true, claudeCopia: false, notisTapada: true, soloEscritorio: false, ocultarWindows: true, recordatorios: true, privacidad: true, juego: true, ...guardado }
 delete ajustes.circulo
 if (!FORMAS.includes(ajustes.forma)) ajustes.forma = 'pildora'
 if (ajustes.emoji !== '' && !EMOJIS.includes(ajustes.emoji)) ajustes.emoji = EMOJIS[0]
 if (!TEMAS[ajustes.tema]) ajustes.tema = 'azul'
 let clipAplicado = null
-let escritorioAplicado = null
 if (!dibujos[ajustes.dibujo]) ajustes.dibujo = 'reloj'
 const cajaInicio = document.getElementById('aj-inicio')
 const esfera = document.querySelector('.esfera')
@@ -79,10 +78,7 @@ function aplicarAjustes() {
     clipAplicado = ajustes.portapapeles
     sistema.portapapelesActivo(ajustes.portapapeles)
   }
-  if (escritorioAplicado !== ajustes.soloEscritorio) {
-    escritorioAplicado = ajustes.soloEscritorio
-    sistema.ocultarSiTapada(ajustes.soloEscritorio)
-  }
+  sistema.esconder({ tapada: ajustes.soloEscritorio, completa: ajustes.juego })
   isla.classList.toggle('sin-aura', !ajustes.aura)
   isla.classList.toggle('sin-ambiente', !ajustes.ambiente)
   todos('[data-forma]').forEach(boton => boton.classList.toggle('elegida', boton.dataset.forma === ajustes.forma))

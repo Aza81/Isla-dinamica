@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -18,3 +20,8 @@ jobs:
         run: npm run prueba:ayudante
       - name: Arranque de la isla
         run: npm run prueba:arranque
+      - name: Consumo, comparado con la 1.1
+        run: |
+          git worktree add ../anterior v1.1.0
+          npx electron pruebas/rendimiento.js ../anterior/app
+          npx electron pruebas/rendimiento.js app

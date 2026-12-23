@@ -26,7 +26,25 @@ setTimeout(async () => {
       console.log('salud', JSON.stringify(await j('sistema.salud()')))
       if (typeof await j('sistema.islaTapada()') !== 'boolean') errores.push('islaTapada no responde')
     }
-    for (const vista of ['panel', 'temporizador', 'uso', 'calendario', 'portapapeles', 'ajustes', 'reposo']) {
+    // soltar un archivo sobre la isla, como desde el Explorador
+    const archivo = require('path').join(__dirname, '..', 'README.md')
+    const wc = BrowserWindow.getAllWindows()[0].webContents
+    wc.debugger.attach()
+    const data = { items: [], files: [archivo], dragOperationsMask: 1 }
+    for (const type of ['dragEnter', 'dragOver', 'dragOver', 'dragOver', 'drop']) {
+      await wc.debugger.sendCommand('Input.dispatchDragEvent', { type, x: 280, y: 15, data })
+      await espera(300)
+    }
+    await espera(700)
+    wc.debugger.detach()
+    const ficha = await j("[isla.dataset.estado, document.querySelector('.ban-item span')?.textContent, document.querySelector('.ban-item img')?.src.slice(0, 15), location.pathname.endsWith('index.html')].join()")
+    console.log('bandeja', ficha)
+    if (ficha !== 'bandeja,README.md,data:image/png;,true') errores.push('la bandeja no recoge archivos: ' + ficha)
+    await j("guardarBandeja(['Z:/no/existe'])")
+    await j('cargarBandeja()')
+    if (await j('rutasBandeja.length') !== 0) errores.push('la bandeja guarda archivos que ya no existen')
+
+    for (const vista of ['panel', 'temporizador', 'uso', 'calendario', 'portapapeles', 'bandeja', 'ajustes', 'reposo']) {
       await j(`poner('${vista}')`)
       await espera(300)
       if (await j('isla.dataset.estado') !== vista) errores.push('no abre ' + vista)
@@ -37,4 +55,4 @@ setTimeout(async () => {
   console.log(errores.length ? 'FALLOS:\n' + errores.join('\n') : 'Todo bien')
   process.exitCode = errores.length ? 1 : 0
   app.exit(process.exitCode)
-}, 15000)
+}, 18000)

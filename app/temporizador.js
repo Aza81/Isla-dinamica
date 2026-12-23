@@ -120,7 +120,8 @@ function pintarTp() {
 
   isla.classList.toggle('con-crono', Boolean(t.modo))
   isla.classList.toggle('crono-pausa', Boolean(t.modo) && !t.corre)
-  if (t.modo) tpReposo.lastElementChild.textContent = reloj2(ms, cuenta)
+  const texto = t.modo ? reloj2(ms, cuenta) : ''
+  if (tpReposo.lastElementChild.textContent !== texto) tpReposo.lastElementChild.textContent = texto
   if (estado !== 'temporizador') return
 
   todos('[data-tp]').forEach(b => {
@@ -206,7 +207,7 @@ function abrirTemporizador() {
 setInterval(() => {
   if (!tiempoActivo.modo || !tiempoActivo.corre) return
   if (tiempoActivo.modo !== 'cronometro' && Date.now() >= tiempoActivo.fin) terminarTp()
-  else pintarTp()
+  else if (visible) pintarTp()
 }, 250)
 
 pintarTp()

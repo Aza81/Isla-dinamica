@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen, shell, Tray, Menu, session, globalShortcut, clipboard, powerSaveBlocker } = require('electron')
+const { app, BrowserWindow, ipcMain, screen, shell, Tray, Menu, dialog, nativeImage, session, globalShortcut, clipboard, powerSaveBlocker } = require('electron')
 const { spawn, execFileSync } = require('child_process')
 const path = require('path')
 const fs = require('fs')
@@ -130,20 +130,32 @@ function crearVentana() {
   })
   colocar()
   ventana.setAlwaysOnTop(true, 'screen-saver')
-  ventana.setIgnoreMouseEvents(true, { forward: true })
+  ventana.setIgnoreMouseEvents(true)
   ventana.loadFile('index.html')
   ventana.once('ready-to-show', () => ventana.showInactive())
-  let ultimo = ''
-  const vigilante = setInterval(() => {
-    if (!viva(ventana)) return clearInterval(vigilante)
-    if (!ventana.isVisible()) return
-    const cursor = screen.getCursorScreenPoint()
+  ventana.webContents.on('will-navigate', e => e.preventDefault())
+  ventana.webContents.once('did-finish-load', mirarCursor)
+}
+
+// Solo se avisa a la isla cuando el ratón está cerca. Lejos, se mira menos a menudo y sin molestarla.
+let ultimoCursor = ''
+let cursorCerca = false
+
+function mirarCursor() {
+  if (!viva(ventana) || saliendo) return
+  let espera = 100
+  if (ventana.isVisible()) {
+    const { x, y } = screen.getCursorScreenPoint()
     const caja = ventana.getBounds()
-    const clave = `${cursor.x},${cursor.y}`
-    if (clave === ultimo) return
-    ultimo = clave
-    ventana.webContents.send('cursor', cursor.x - caja.x, cursor.y - caja.y)
-  }, 40)
+    const cerca = x >= caja.x - 30 && x <= caja.x + caja.width + 30 && y >= caja.y - 30 && y <= caja.y + caja.height + 30
+    const clave = `${x},${y}`
+    // al salir se manda una última posición para que la isla se entere de que ya no está
+    if ((cerca || cursorCerca) && clave !== ultimoCursor) ventana.webContents.send('cursor', x - caja.x, y - caja.y)
+    if (cerca) espera = 40
+    cursorCerca = cerca
+    ultimoCursor = clave
+  }
+  setTimeout(mirarCursor, espera)
 }
 
 function rutaConfig() {
@@ -266,9 +278,7 @@ function menuBandeja() {
   return Menu.buildFromTemplate([
     { label: 'Mostrar isla', type: 'checkbox', checked: mostrandoIsla, click: item => {
       mostrandoIsla = item.checked
-      if (!viva(ventana)) return
-      if (item.checked && !ocultaPorVentana) ventana.showInactive()
-      else if (!item.checked) ventana.hide()
+      mostrarVentana(item.checked && !ocultaPorVentana)
     } },
     { label: 'Modo ahorro de memoria (reinicia Isla)', type: 'checkbox', checked: ahorro, click: item => cambiarAhorro(item.checked) },
     { label: 'Iniciar con Windows', type: 'checkbox', checked: app.getLoginItemSettings(opcionesInicio()).openAtLogin, click: item => ponerInicio(item.checked) },
@@ -297,7 +307,7 @@ const destinos = {
   calculadora: 'calculator:'
 }
 
-ipcMain.on('raton', (e, dentro) => viva(ventana) && ventana.setIgnoreMouseEvents(!dentro, { forward: true }))
+ipcMain.on('raton', (e, dentro) => viva(ventana) && ventana.setIgnoreMouseEvents(!dentro))
 
 ipcMain.handle('inicio', (e, activo) => {
   if (typeof activo === 'boolean') {
@@ -307,12 +317,33 @@ ipcMain.handle('inicio', (e, activo) => {
   return app.getLoginItemSettings(opcionesInicio()).openAtLogin
 })
 let portadaGuardada = null
+let numeroPortada = 0
 
-ipcMain.handle('media', async () => {
+// la carátula llega a pesar megas y en la isla se ve a 100 píxeles
+function reducirPortada(datos) {
+  if (!datos) return null
+  try {
+    const imagen = nativeImage.createFromDataURL(datos)
+    const { width, height } = imagen.getSize()
+    if (!width || Math.max(width, height) <= 300) return datos
+    const chica = imagen.resize(width > height ? { height: 300, quality: 'better' } : { width: 300, quality: 'better' })
+    return 'data:image/jpeg;base64,' + chica.toJPEG(88).toString('base64')
+  } catch {
+    return datos
+  }
+}
+
+// la portada solo viaja si la isla no tiene ya esa misma
+ipcMain.handle('media', async (e, tengo) => {
   const datos = await pedir('media')
   if (!datos || !datos.activo) return datos
-  if ('portada' in datos) portadaGuardada = datos.portada
-  else datos.portada = portadaGuardada
+  if ('portada' in datos) {
+    portadaGuardada = reducirPortada(datos.portada)
+    numeroPortada++
+    delete datos.portada
+  }
+  datos.numeroPortada = numeroPortada
+  if (tengo !== numeroPortada) datos.portada = portadaGuardada
   return datos
 })
 ipcMain.handle('estado', () => pedir('estado'))
@@ -420,63 +451,97 @@ ipcMain.on('copiar', (e, texto) => clipboard.writeText(String(texto)))
 
 ipcMain.handle('notificaciones', () => pedir('notis'))
 
-async function ventanaEncima() {
-  if (!viva(ventana)) return false
+// ---- cuándo se esconde la isla ----
+// "Solo en el escritorio": si una ventana la tapa. "Modo juego": si hay algo a pantalla completa.
+const esconder = { tapada: false, completa: false }
+let ocultaPorVentana = false
+let asomadaHasta = 0
+let ultimaMirada = null
+let vecesCompleta = 0
+
+async function mirarVentanas() {
+  if (!viva(ventana)) return null
   const caja = ventana.getBounds()
-  const r = screen.dipToScreenRect(null, { x: Math.round(caja.x + caja.width / 2 - 70), y: caja.y + 4, width: 140, height: 34 })
+  const dip = { x: Math.round(caja.x + caja.width / 2 - 70), y: caja.y + 4, width: 140, height: 34 }
+  const r = screen.dipToScreenRect ? screen.dipToScreenRect(null, dip) : dip
   // null = Windows no ha contestado a tiempo: se queda como estaba
-  return pedir('encima', `${r.x} ${r.y} ${r.width} ${r.height} ${process.pid}`)
+  const datos = await pedir('vigila', `${r.x} ${r.y} ${r.width} ${r.height} ${process.pid}`)
+  if (datos) ultimaMirada = { ...datos, hora: Date.now() }
+  return datos
 }
+
+function mostrarVentana(mostrar) {
+  if (!viva(ventana) || ventana.isVisible() === mostrar) return
+  if (mostrar) ventana.showInactive()
+  else ventana.hide()
+  ventana.webContents.send('visible', mostrar)
+}
+
+async function vigilar() {
+  if (saliendo) return
+  try {
+    if ((esconder.tapada || esconder.completa) && mostrandoIsla) {
+      const v = await mirarVentanas()
+      if (v) {
+        // dos veces seguidas, para que un cambio de ventana no la haga parpadear
+        vecesCompleta = v.completa ? vecesCompleta + 1 : 0
+        const debe = Date.now() >= asomadaHasta && ((esconder.tapada && v.tapa) || (esconder.completa && vecesCompleta > 1))
+        ocultaPorVentana = debe
+        mostrarVentana(mostrandoIsla && !debe)
+      }
+    } else if (ocultaPorVentana) {
+      ocultaPorVentana = false
+      mostrarVentana(mostrandoIsla)
+    }
+  } finally {
+    setTimeout(vigilar, esconder.tapada ? 600 : 1500)
+  }
+}
+
+ipcMain.on('esconder', (e, opciones) => {
+  esconder.tapada = Boolean(opciones && opciones.tapada)
+  esconder.completa = Boolean(opciones && opciones.completa)
+})
 
 ipcMain.handle('islaTapada', async () => {
   if (!viva(ventana) || !ventana.isVisible()) return true
-  return (await ventanaEncima()) === true
+  const reciente = ultimaMirada && Date.now() - ultimaMirada.hora < 1800
+  const v = reciente ? ultimaMirada : await mirarVentanas()
+  return Boolean(v && v.tapa)
 })
-
-// ---- opción: ocultar la isla cuando una ventana la tapa ----
-let vigilaVentanas = null
-let ocultaPorVentana = false
-let asomadaHasta = 0
 
 // un temporizador que termina o un recordatorio se ven aunque haya una ventana encima
 ipcMain.on('asomar', (e, ms) => {
   if (!viva(ventana) || !mostrandoIsla) return
   asomadaHasta = Date.now() + Math.min(Number(ms) || 0, 20000)
-  if (ocultaPorVentana) {
-    ocultaPorVentana = false
-    ventana.showInactive()
-  }
+  ocultaPorVentana = false
+  mostrarVentana(true)
 })
 
-function ocultarSiTapada(activo) {
-  clearInterval(vigilaVentanas)
-  vigilaVentanas = null
-  if (!activo) {
-    if (ocultaPorVentana && viva(ventana) && mostrandoIsla) ventana.showInactive()
-    ocultaPorVentana = false
-    return
-  }
-  let ocupado = false
-  vigilaVentanas = setInterval(async () => {
-    if (ocupado || !viva(ventana) || !mostrandoIsla) return
-    ocupado = true
+// ---- bandeja de archivos: se guarda la ruta, nunca se copia ni se mueve nada ----
+ipcMain.handle('archivos', async (e, rutas) => {
+  const lista = await Promise.all((Array.isArray(rutas) ? rutas : []).slice(0, 20).map(async ruta => {
     try {
-      const tapada = await ventanaEncima()
-      if (tapada === null || Date.now() < asomadaHasta || !vigilaVentanas || !mostrandoIsla) return
-      if (tapada && !ocultaPorVentana) {
-        ocultaPorVentana = true
-        ventana.hide()
-      } else if (!tapada && ocultaPorVentana) {
-        ocultaPorVentana = false
-        ventana.showInactive()
-      }
-    } finally {
-      ocupado = false
+      const datos = await fs.promises.stat(ruta)
+      const icono = await app.getFileIcon(ruta, { size: 'normal' }).then(i => i.toDataURL()).catch(() => '')
+      return { ruta, nombre: path.basename(ruta), carpeta: datos.isDirectory(), bytes: datos.size, icono }
+    } catch {
+      return null
     }
-  }, 600)
-}
-
-ipcMain.on('ocultarSiTapada', (e, activo) => ocultarSiTapada(Boolean(activo)))
+  }))
+  return lista.filter(Boolean)
+})
+ipcMain.handle('elegirArchivos', async () => {
+  const r = await dialog.showOpenDialog({ title: 'Añadir a la bandeja', properties: ['openFile', 'multiSelections'] })
+  return r.canceled ? [] : r.filePaths
+})
+ipcMain.on('abrirArchivo', (e, ruta) => shell.openPath(String(ruta)))
+ipcMain.on('sacarArchivo', async (e, ruta) => {
+  if (!fs.existsSync(ruta)) return
+  let icon = await app.getFileIcon(ruta, { size: 'normal' }).catch(() => null)
+  if (!icon || icon.isEmpty()) icon = nativeImage.createFromPath(path.join(__dirname, 'icono.png'))
+  e.sender.startDrag({ file: ruta, icon })
+})
 
 // ---- opción: que Windows no enseñe sus propios avisos (usa "No molestar" mientras Isla los muestra) ----
 const CLAVE_AVISOS = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings'
@@ -662,9 +727,10 @@ app.whenReady().then(() => {
     restaurarAvisosWindows()
   }
   ultimoPortapapeles = clipboard.readText()
-  setInterval(mirarPortapapeles, 700)
+  setInterval(mirarPortapapeles, 1000)
   arrancarHelper()
   crearVentana()
+  vigilar()
   crearBandeja()
   globalShortcut.register(TECLA_MINI, alternarMini)
   crearAccesoDirecto()

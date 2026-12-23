@@ -99,6 +99,32 @@ public class Ventanas {
     return clase != "Progman" && clase != "WorkerW" && clase != "Shell_TrayWnd" && clase != "Shell_SecondaryTrayWnd" && clase != "CEF-OSC-WIDGET";
   }
 
+  [StructLayout(LayoutKind.Sequential)] struct MONITOR { public int Bytes; public RECT Todo; public RECT Util; public int Marcas; }
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr ventana);
+  [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr ventana, int modo);
+  [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITOR info);
+
+  // true si la ventana activa ocupa toda la pantalla principal (juegos, videos, presentaciones)
+  public static bool Completa(uint propio) {
+    IntPtr ventana = GetForegroundWindow();
+    if (ventana == IntPtr.Zero || !IsWindowVisible(ventana) || IsIconic(ventana)) return false;
+    uint pid;
+    GetWindowThreadProcessId(ventana, out pid);
+    if (pid == propio) return false;
+    StringBuilder nombre = new StringBuilder(64);
+    GetClassName(ventana, nombre, 64);
+    string clase = nombre.ToString();
+    if (clase == "Progman" || clase == "WorkerW" || clase == "Windows.UI.Core.CoreWindow" || clase == "XamlExplorerHostIslandWindow" || clase == "MultitaskingViewFrame" || clase == "ForegroundStaging") return false;
+    // maximizada con su barra de titulo no es pantalla completa, aunque la barra de tareas se esconda sola
+    if (IsZoomed(ventana) && (GetWindowLong(ventana, -16) & 0xC00000) == 0xC00000) return false;
+    MONITOR m = new MONITOR();
+    m.Bytes = Marshal.SizeOf(typeof(MONITOR));
+    if (!GetMonitorInfo(MonitorFromWindow(ventana, 2), ref m) || (m.Marcas & 1) == 0) return false;
+    RECT r;
+    return GetWindowRect(ventana, out r) && r.L <= m.Todo.L && r.T <= m.Todo.T && r.R >= m.Todo.R && r.B >= m.Todo.B;
+  }
+
   // true si alguna ventana visible, no solo la activa, ocupa el sitio de la isla
   public static bool Tapa(int x, int y, int ancho, int alto, uint propio) {
     bool tapada = false;
@@ -367,7 +393,7 @@ while ($true) {
       'bateria' { $respuesta = [bool](Get-CimInstance -ClassName Win32_Battery) }
       'salud' { $respuesta = Salud }
       'notis' { $respuesta = Notificaciones }
-      'encima' { $p = $valor -split ' '; $respuesta = [Ventanas]::Tapa([int]$p[0], [int]$p[1], [int]$p[2], [int]$p[3], [uint32]$p[4]) }
+      'vigila' { $p = $valor -split ' '; $respuesta = @{ tapa = [Ventanas]::Tapa([int]$p[0], [int]$p[1], [int]$p[2], [int]$p[3], [uint32]$p[4]); completa = [Ventanas]::Completa([uint32]$p[4]) } }
       'matar' { Stop-Process -Id ([int]$valor) -Force -ErrorAction Stop; $respuesta = $true }
       'volumen' { [Audio]::Volume = [float]([int]$valor) / 100; $respuesta = $true }
       'mute' { [Audio]::Mute = -not [Audio]::Mute; $respuesta = [Audio]::Mute }
@@ -393,5 +419,5 @@ while ($true) {
   [Console]::Out.WriteLine("$id $json")
   [Console]::Out.Flush()
   $contadorGC++
-  if ($contadorGC % 20 -eq 0) { [GC]::Collect() }
+  if ($contadorGC % 60 -eq 0) { [GC]::Collect() }
 }

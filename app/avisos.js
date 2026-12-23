@@ -120,7 +120,7 @@ async function revisarNotificaciones() {
   })
 }
 
-setInterval(mirarNotificaciones, 2500)
+setInterval(mirarNotificaciones, 3000)
 
 // ---------- avisos de batería y carga ----------
 const iconoBat = document.querySelector('.bat-ico')

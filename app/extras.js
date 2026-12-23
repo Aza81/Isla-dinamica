@@ -82,7 +82,7 @@ async function mirarPrivacidad() {
   puntoUso.title = [camaras.length && `Cámara: ${camaras.join(', ')}`, micro.length && `Micrófono: ${micro.join(', ')}`].filter(Boolean).join(' · ')
 }
 
-setInterval(mirarPrivacidad, 4000)
+cada(5000, mirarPrivacidad)
 
 // ---------- comprobaciones ----------
 sistema.hayBateria().then(hay => isla.classList.toggle('sin-bateria', hay === false))

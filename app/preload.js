@@ -1,8 +1,8 @@
-const { contextBridge, ipcRenderer } = require('electron')
+const { contextBridge, ipcRenderer, webUtils } = require('electron')
 
 contextBridge.exposeInMainWorld('sistema', {
   raton: dentro => ipcRenderer.send('raton', dentro),
-  media: () => ipcRenderer.invoke('media'),
+  media: tengo => ipcRenderer.invoke('media', tengo),
   estado: () => ipcRenderer.invoke('estado'),
   mute: () => ipcRenderer.invoke('mute'),
   volumen: valor => ipcRenderer.send('volumen', valor),
@@ -30,7 +30,13 @@ contextBridge.exposeInMainWorld('sistema', {
   abrirRouter: ip => ipcRenderer.send('abrirRouter', ip),
   notificaciones: () => ipcRenderer.invoke('notificaciones'),
   islaTapada: () => ipcRenderer.invoke('islaTapada'),
-  ocultarSiTapada: activo => ipcRenderer.send('ocultarSiTapada', activo),
+  esconder: opciones => ipcRenderer.send('esconder', opciones),
+  alCambiarVisible: funcion => ipcRenderer.on('visible', (e, visible) => funcion(visible)),
+  rutaDe: archivo => webUtils.getPathForFile(archivo),
+  archivos: rutas => ipcRenderer.invoke('archivos', rutas),
+  elegirArchivos: () => ipcRenderer.invoke('elegirArchivos'),
+  abrirArchivo: ruta => ipcRenderer.send('abrirArchivo', ruta),
+  sacarArchivo: ruta => ipcRenderer.send('sacarArchivo', ruta),
   silenciarWindows: activo => ipcRenderer.send('silenciarWindows', activo),
   asomar: ms => ipcRenderer.send('asomar', ms),
   privacidad: () => ipcRenderer.invoke('privacidad'),
