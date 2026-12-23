@@ -34,6 +34,7 @@ jobs:
       - name: Crear el instalador
         run: npm run instalador
       - name: Crear una versión más nueva, solo para probar
+        shell: bash
         run: npx electron-builder --win nsis --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=dist-nueva
       - name: Instalar, actualizar y desinstalar
         run: npm run prueba:instalador
