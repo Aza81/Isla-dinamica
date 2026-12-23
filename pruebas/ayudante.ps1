@@ -53,6 +53,8 @@ Comprobar 'reconoce un juego a pantalla completa' ((Pedir 'vigila 200 200 50 20 
 Comprobar 'no se cuenta a si misma' ((Pedir "vigila 200 200 50 20 $PID").completa -eq $false)
 $v.Close()
 
+$e = Pedir 'estado'
+Comprobar 'el estado responde' ($null -ne $e -and $null -ne $e.PSObject.Properties['wifi'])
 $t = Pedir 'trafico'
 Comprobar 'mide la red' ($t.baja -gt 0)
 $priv = Pedir 'privacidad'

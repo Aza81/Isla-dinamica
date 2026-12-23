@@ -51,6 +51,13 @@ public class Audio {
   }
 }
 
+public class Energia {
+  [StructLayout(LayoutKind.Sequential)] struct ESTADO { public byte Corriente, Bateria, Nivel, Reservado; public int Queda, Total; }
+  [DllImport("kernel32.dll")] static extern bool GetSystemPowerStatus(out ESTADO e);
+  // 128 = no hay bateria, 255 = no se sabe
+  public static bool Bateria() { ESTADO e; return GetSystemPowerStatus(out e) && e.Bateria != 255 && (e.Bateria & 128) == 0; }
+}
+
 public class Teclas {
   [DllImport("user32.dll")]
   static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
@@ -319,12 +326,29 @@ function Puertos {
   @{ puertos = @($lista | Sort-Object { $_.puerto }) }
 }
 
+$sinBrillo = $false
+$ssidGuardado = $null
+$ssidHora = [DateTime]::MinValue
+
 function Estado {
+  # System.Management directo: Get-CimInstance carga un modulo entero para leer un numero
   $brillo = $null
-  try { $brillo = (Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness -ErrorAction Stop | Select-Object -First 1).CurrentBrightness } catch {}
-  $ssid = $null
-  $red = netsh wlan show interfaces | Where-Object { $_ -match '^\s*SSID\s*:' } | Select-Object -First 1
-  if ($red) { $ssid = ($red -replace '^\s*SSID\s*:\s*', '').Trim() }
+  if (-not $script:sinBrillo) {
+    try {
+      $buscador = New-Object System.Management.ManagementObjectSearcher 'root\WMI', 'SELECT CurrentBrightness FROM WmiMonitorBrightness'
+      foreach ($m in $buscador.Get()) { $brillo = [int]$m['CurrentBrightness']; break }
+      $buscador.Dispose()
+    } catch {}
+    # un monitor externo no deja leer el brillo: no se vuelve a intentar
+    if ($null -eq $brillo) { $script:sinBrillo = $true }
+  }
+  if (([DateTime]::Now - $script:ssidHora).TotalSeconds -gt 15) {
+    $script:ssidHora = [DateTime]::Now
+    $script:ssidGuardado = $null
+    $red = netsh wlan show interfaces | Where-Object { $_ -match '^\s*SSID\s*:' } | Select-Object -First 1
+    if ($red) { $script:ssidGuardado = ($red -replace '^\s*SSID\s*:\s*', '').Trim() }
+  }
+  $ssid = $script:ssidGuardado
   @{
     volumen = [math]::Round([Audio]::Volume * 100)
     mute = [Audio]::Mute
@@ -374,6 +398,7 @@ function Salud {
   }
 }
 
+[GC]::Collect()
 $contadorGC = 0
 while ($true) {
   $linea = [Console]::In.ReadLine()
@@ -390,7 +415,7 @@ while ($true) {
       'puertos' { $respuesta = Puertos }
       'privacidad' { $respuesta = @{ micro = @(EnUso 'microphone' | Select-Object -Unique); camara = @(EnUso 'webcam' | Select-Object -Unique) } }
       'trafico' { $respuesta = Trafico }
-      'bateria' { $respuesta = [bool](Get-CimInstance -ClassName Win32_Battery) }
+      'bateria' { $respuesta = [Energia]::Bateria() }
       'salud' { $respuesta = Salud }
       'notis' { $respuesta = Notificaciones }
       'vigila' { $p = $valor -split ' '; $respuesta = @{ tapa = [Ventanas]::Tapa([int]$p[0], [int]$p[1], [int]$p[2], [int]$p[3], [uint32]$p[4]); completa = [Ventanas]::Completa([uint32]$p[4]) } }

@@ -23,7 +23,7 @@ const cpu = () => app.getAppMetrics().reduce((total, m) => total + m.cpu.cumulat
 
 function ayudante() {
   if (process.platform !== 'win32') return null
-  const orden = `$p = Get-CimInstance Win32_Process -Filter "ParentProcessId=${process.pid} AND Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*helper.ps1*' }; $g = Get-Process -Id $p.ProcessId; "$($g.TotalProcessorTime.TotalSeconds.ToString([cultureinfo]::InvariantCulture)) $($g.PrivateMemorySize64)"`
+  const orden = `$p = Get-CimInstance Win32_Process -Filter "ParentProcessId=${process.pid} AND Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*helper.ps1*' -and $_.ProcessId -ne $PID } | Select-Object -First 1; $g = Get-Process -Id $p.ProcessId; "$($g.TotalProcessorTime.TotalSeconds.ToString([cultureinfo]::InvariantCulture)) $($g.PrivateMemorySize64)"`
   const [segundos, memoria] = execFileSync('powershell.exe', ['-NoProfile', '-Command', orden], { encoding: 'utf8' }).trim().split(' ').map(Number)
   return { segundos, memoria }
 }
