@@ -349,9 +349,13 @@ function Estado {
     if ($red) { $script:ssidGuardado = ($red -replace '^\s*SSID\s*:\s*', '').Trim() }
   }
   $ssid = $script:ssidGuardado
+  # sin salida de sonido (nada enchufado), el resto de datos tiene que seguir saliendo
+  $nivel = $null
+  $mudo = $false
+  try { $nivel = [math]::Round([Audio]::Volume * 100); $mudo = [Audio]::Mute } catch {}
   @{
-    volumen = [math]::Round([Audio]::Volume * 100)
-    mute = [Audio]::Mute
+    volumen = $nivel
+    mute = $mudo
     brillo = $brillo
     wifi = $ssid
   }
