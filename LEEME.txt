@@ -1,0 +1,98 @@
+ISLA - Dynamic Island para Windows
+
+Cómo se instala:
+1. Descomprime el zip donde quieras que se quede (por ejemplo en Documentos). No lo abras desde dentro del zip.
+2. Entra en la carpeta Isla y abre Isla.exe.
+3. Si sale el aviso azul de Windows ("Windows protegió su PC"), dale a "Más información" y luego a "Ejecutar de todas formas". Sale porque el programa no está firmado, nada más.
+
+La primera vez que la abres te crea en el escritorio un acceso directo llamado Isla.
+
+Si ya tenías Isla instalada: cierra la isla antes, borra la carpeta Isla vieja (o descomprime esta en otro sitio). El acceso directo del escritorio se arregla solo al abrirla.
+
+Atajos:
+Ctrl + 0 abre y cierra la isla. Cuando se cierra, se cierra del todo, no se queda nada en segundo plano.
+Ctrl + ç abre y cierra la cámara mini (con teclado español).
+
+Cómo se usa:
+Pasa el ratón por encima del notch para verlo más grande y haz clic para abrir el panel.
+Con las flechas de arriba cambias entre panel, música, tiempo, calendario, temporizador, red, portapapeles, tu PC y cámara.
+Al pulsar la temperatura vas al tiempo y al pulsar la hora vas al calendario.
+La primera vez que abras el tiempo te pedirá tu ciudad. La escribes y le das a Enter.
+Las fotos de la cámara se guardan en Imágenes > Isla.
+La cámara mini se puede arrastrar a cualquier parte de la pantalla.
+La música funciona con Spotify, YouTube y lo que salga en los controles multimedia de Windows.
+
+Panel:
+En el panel tienes el botón del café (la tacita): mientras esté encendido, el PC no se apaga la pantalla ni se suspende. Para verlo, descargas largas o presentaciones. Se vuelve a pulsar para apagarlo.
+
+Red:
+La pantalla de red tiene dos pestañas. En "Dispositivos" ves todo lo conectado a tu wifi, con su marca. Pulsando uno copias su IP, y el botón de al lado te abre el router para bloquearlo si no lo conoces. En "Puertos" ves qué programa tiene abierto cada puerto, con opción de cerrarlo (los del sistema están protegidos).
+
+Calendario:
+Puedes poner notas a cualquier día. Con el botón del reloj de arena marcas un día como cuenta atrás (por ejemplo un examen) y la isla te enseña abajo los días que faltan.
+
+NOVEDADES DE LA VERSIÓN 1.1
+
+Temporizador, Pomodoro y cronómetro:
+Con las flechas o con el botón del reloj del panel. Mientras corre, la isla enseña el tiempo en vez de la hora. Al terminar suena y avisa, aunque haya una ventana encima. Si cierras Isla y la vuelves a abrir, sigue contando.
+
+Recordatorios:
+Si una nota del calendario lleva hora ("17:30 dentista"), la isla avisa 10 minutos antes y a la hora. Isla tiene que estar abierta.
+
+No molestar:
+La luna del panel calla las notificaciones en la isla durante 1 hora. El temporizador y los recordatorios siguen avisando.
+
+Tu PC:
+Pantalla nueva con procesador, memoria, disco y velocidad de la red.
+
+Micrófono y cámara:
+Un punto naranja (micrófono) o verde (cámara) en la isla cuando algún programa los usa.
+
+Volumen con la rueda:
+Gira la rueda sobre la isla y verás el nivel mientras lo cambias.
+
+Notificaciones:
+Con la isla a la vista avisa ella; si una ventana la tapa, avisa Windows como siempre.
+
+LO QUE YA HABÍA
+
+
+Estilo iPhone:
+En Ajustes > Forma en reposo hay un tercer estilo (rediseñado para parecerse a la isla del iPhone: cápsula negra vacía en reposo; con música, carátula cuadrada redondeada y ondas del color de la carátula; el emoji solo sale mientras suena algo) , "iPhone": una isla flotante, despegada del borde, con el dibujo (o la carátula si suena música) a la izquierda, un emoji a tu elección (o ninguno, con la ✕ de Ajustes) y las ondas de sonido a la derecha. Se estira al pasar el ratón.
+
+Notificaciones de Windows:
+Salen en la isla unos segundos, con la app, el título y el texto. Con un clic se cierran. Si Windows no deja leerlas, actívalo en Configuración > Privacidad y seguridad > Notificaciones. Se pueden apagar en Ajustes.
+
+Solo en el escritorio:
+En Ajustes, "Solo en el escritorio": la isla se oculta mientras una ventana la tapa (por ejemplo una maximizada) y vuelve sola cuando deja de taparla. La isla ya solo sale en la pantalla principal.
+
+Iconos en las notificaciones:
+Las notificaciones de la isla enseñan el icono de la app que las envía. Si Windows no da el icono, sale la letra de siempre.
+
+Ocultar los avisos de Windows:
+Encendido por defecto. Mientras la isla se ve y puede leer las notificaciones, apaga los avisos emergentes de Windows para que no salgan dos veces, y lo deja como estaba al taparse la isla o al cerrarla. Si se cierra de golpe, lo restaura al abrirse la próxima vez. Si dejan de salirte avisos, apaga este interruptor.
+
+Sin avisos con ventana encima:
+Si la ventana activa (por ejemplo una maximizada) tapa el sitio de la isla, o la isla está oculta, las notificaciones no salen en ella: las enseña Windows. Se puede apagar en Ajustes.
+
+Menos memoria:
+Hay un "Modo ahorro de memoria" (activado por defecto) en el menú del icono de la bandeja: quita el proceso de gráficos, mete red y audio dentro del proceso principal y limita la memoria de JavaScript. Si notas las animaciones menos fluidas, desmárcalo ahí (la isla se reinicia sola). Además el ayudante de Windows libera memoria cada cierto tiempo.
+
+Copiar respuestas de Claude:
+En Ajustes hay un interruptor (apagado por defecto). Si lo enciendes, cuando la app de escritorio de Claude lance una notificación de Windows, la isla copia su texto al portapapeles. Ojo: solo copia lo que sale en la notificación, que suele ir cortado, y Claude normalmente no notifica si tienes su ventana delante.
+
+Avisos de batería:
+Al enchufar o desenchufar el cargador, al bajar del 20% y del 10%, y al llegar al 100%. Se pueden apagar en Ajustes.
+
+Portapapeles:
+Con las flechas de la isla llegas a la pantalla del portapapeles. Guarda los últimos 20 textos copiados, solo en memoria (se borran al cerrar Isla). Con un clic en uno lo vuelves a copiar, y la papelera borra el historial. Ojo: si copias contraseñas, se quedan en la lista hasta que cierres Isla o pulses la papelera. Se puede apagar en Ajustes.
+
+Colores:
+En Ajustes hay 8 colores de acento y un interruptor "Borde de color en la isla".
+
+Ajustes (clic derecho sobre la isla):
+Puedes elegir la forma en reposo (píldora fija, círculo que se estira al acercarte, o estilo iPhone), el dibujo que sale dentro, el emoji del estilo iPhone, el color de acento, y encender o apagar el brillo de color con la música, el fondo con la carátula, el borde de color, las notificaciones, los avisos de batería y el historial del portapapeles. La pantalla se desplaza con la rueda del ratón.
+
+En el icono de la bandeja (abajo a la derecha, junto a la hora) puedes marcar "Iniciar con Windows" para que se abra sola al encender el PC.
+
+Si mueves la carpeta Isla a otro sitio, abre Isla.exe una vez desde la carpeta nueva: el acceso directo y el inicio con Windows se corrigen solos.

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'">
+<title>Cámara</title>
+<link rel="stylesheet" href="camara.css">
+</head>
+<body>
+<div class="marco" id="marco">
+  <div class="visor">
+    <video autoplay muted playsinline></video>
+    <div class="flash"></div>
+    <span class="aviso"></span>
+    <span class="punto"></span>
+  </div>
+  <div class="acciones">
+    <button class="redondo" id="btn-ampliar" title="Hacer grande">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+    </button>
+    <button class="disparador" id="btn-foto" title="Hacer foto"></button>
+    <button class="redondo" id="btn-cerrar" title="Cerrar (Ctrl+Ç)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+</div>
+<script src="camara.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+name: Pruebas en Windows
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Ayudante de Windows
+        run: npm run prueba:ayudante
+      - name: Arranque de la isla
+        run: npm run prueba:arranque

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'">
+<title>Isla</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div id="isla" data-estado="reposo" data-sonando="0" data-reproduciendo="0">
+  <div class="aura"></div>
+  <span class="punto-uso" id="punto-uso"></span>
+  <div class="interior">
+    <div class="ambiente"></div>
+    <div class="fondo-pildora"></div>
+
+    <div class="vista v-reposo">
+      <span class="anillo"></span>
+      <span class="esfera dibujo"></span>
+      <img class="mini-portada portada-img" alt="">
+      <span class="hora"></span>
+      <span class="emoji-isla"></span>
+      <span class="tp-reposo"><span data-ico="arena"></span><b></b></span>
+      <div class="barras"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="vista v-hover">
+      <div class="lado">
+        <img class="mini-portada portada-img" alt="">
+        <span class="clima-mini"><span class="ico-clima"></span><span class="temp"></span><span class="fecha"></span></span>
+      </div>
+      <span class="hora"></span>
+      <div class="lado derecha">
+        <span class="bateria-txt"></span>
+        <span class="bateria"><b></b></span>
+      </div>
+    </div>
+
+    <div class="vista v-aviso">
+      <img class="portada-aviso portada-img" alt="">
+      <div class="textos">
+        <strong class="titulo"></strong>
+        <span class="artista"></span>
+      </div>
+      <div class="barras"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="cabecera">
+      <button class="clima-mini" data-vista="tiempo"><span class="ico-clima"></span><span class="temp"></span><span class="fecha"></span></button>
+      <div class="nav">
+        <button data-ir="-1" data-ico="izquierda"></button>
+        <div class="centro">
+          <span class="hora"></span>
+          <div class="puntos"><i data-v="panel"></i><i data-v="musica"></i><i data-v="tiempo"></i><i data-v="calendario"></i><i data-v="temporizador"></i><i data-v="red"></i><i data-v="portapapeles"></i><i data-v="uso"></i><i data-v="camara"></i></div>
+        </div>
+        <button data-ir="1" data-ico="derecha"></button>
+      </div>
+      <div class="lado derecha">
+        <span class="bateria-txt"></span>
+        <span class="bateria"><b></b></span>
+      </div>
+    </div>
+
+    <div class="vista v-panel">
+      <div class="tiles">
+        <button class="tile" id="tile-wifi" data-abrir="wifi">
+          <span class="circulo" data-ico="wifi"></span>
+          <span class="texto"><strong>Wi-Fi</strong><small id="wifi-txt">Buscando...</small></span>
+          <span class="flecha" data-ico="derecha"></span>
+        </button>
+        <button class="tile activo" data-vista="camara">
+          <span class="circulo" data-ico="camara"></span>
+          <span class="texto"><strong>Cámara</strong><small>Abrir · mini con Ctrl+Ç</small></span>
+        </button>
+        <button class="tile" data-abrir="bluetooth">
+          <span class="circulo" data-ico="bluetooth"></span>
+          <span class="texto"><strong>Bluetooth</strong><small>Ajustes</small></span>
+          <span class="flecha" data-ico="derecha"></span>
+        </button>
+        <button class="tile" data-vista="musica">
+          <span class="circulo circulo-musica"><span data-ico="musica"></span><img class="portada-img" alt=""></span>
+          <span class="texto"><strong>Música</strong><small id="tile-musica">Nada sonando</small></span>
+        </button>
+      </div>
+      <div class="botones">
+        <button class="redondo" id="btn-mute" data-ico="volumen" title="Silencio"></button>
+        <button class="redondo" id="btn-cafe" data-ico="cafe" title="No dejar que el PC se duerma"></button>
+        <button class="redondo" id="btn-molestar" data-ico="lunita" title="No molestar durante 1 hora"></button>
+        <button class="redondo" data-vista="temporizador" data-ico="crono" title="Temporizador"></button>
+        <button class="redondo" data-abrir="captura" data-ico="tijeras" title="Recorte"></button>
+        <button class="redondo" data-abrir="archivos" data-ico="carpeta" title="Archivos"></button>
+        <button class="redondo" data-abrir="calculadora" data-ico="calculadora" title="Calculadora"></button>
+        <button class="redondo" data-abrir="ajustes" data-ico="ajustes" title="Configuración"></button>
+        <button class="redondo" data-abrir="bloquear" data-ico="candado" title="Bloquear"></button>
+        <button class="redondo apagar" id="btn-apagar" data-ico="apagar" title="Cerrar la isla"></button>
+      </div>
+      <div class="pildoras">
+        <label class="pildora" id="pildora-volumen" title="Volumen">
+          <span class="relleno"></span>
+          <span class="ico-p" data-ico="volumen"></span>
+          <em id="volumen-txt">50%</em>
+          <input type="range" id="volumen" min="0" max="100" value="50">
+        </label>
+        <label class="pildora" id="fila-brillo" title="Brillo">
+          <span class="relleno"></span>
+          <span class="ico-p" data-ico="sol"></span>
+          <em id="brillo-txt">50%</em>
+          <input type="range" id="brillo" min="0" max="100" value="50">
+        </label>
+      </div>
+    </div>
+
+    <div class="vista v-musica">
+      <div class="reproductor">
+        <img class="portada portada-img" alt="">
+        <div class="info">
+          <div class="fila">
+            <div class="textos">
+              <strong class="titulo"></strong>
+              <span class="artista"></span>
+            </div>
+            <div class="barras grandes"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="controles">
+            <button data-tecla="prev" data-ico="anterior"></button>
+            <button data-tecla="play" class="play" data-ico="play"></button>
+            <button data-tecla="next" data-ico="siguiente"></button>
+          </div>
+        </div>
+      </div>
+      <div class="progreso">
+        <span id="t-actual">0:00</span>
+        <div class="barra"><b></b></div>
+        <span id="t-total">0:00</span>
+      </div>
+      <div class="sin-musica">
+        <span data-ico="musica"></span>
+        <p>No suena nada ahora mismo</p>
+      </div>
+    </div>
+
+    <div class="vista v-tiempo">
+      <div class="clima-ahora">
+        <span class="clima-icono" id="clima-icono"></span>
+        <div class="clima-temp" id="clima-temp">--°</div>
+        <div class="clima-info">
+          <strong id="clima-estado">Cargando...</strong>
+          <button class="ciudad" id="btn-ciudad"><span id="clima-ciudad"></span><span class="lapiz" data-ico="lapiz"></span></button>
+          <input id="input-ciudad" class="campo" placeholder="Escribe tu ciudad y pulsa Enter" spellcheck="false" autocomplete="off">
+          <small id="clima-extra"></small>
+        </div>
+        <div class="clima-maxmin"><span id="clima-max"></span><span id="clima-min"></span></div>
+      </div>
+      <div class="tarjeta fila-clima" id="clima-horas"></div>
+      <div class="tarjeta fila-clima" id="clima-dias"></div>
+    </div>
+
+    <div class="vista v-calendario">
+      <div class="cal-cabeza">
+        <strong id="cal-mes"></strong>
+        <div class="cal-nav">
+          <button id="cal-ant" data-ico="izquierda"></button>
+          <button id="cal-hoy">Hoy</button>
+          <button id="cal-sig" data-ico="derecha"></button>
+        </div>
+      </div>
+      <div class="cal-semana"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="cal-dias" id="cal-dias"></div>
+      <div class="cal-detalle">
+        <div class="cal-info"><strong id="cal-sel"></strong><small id="cal-festivo"></small></div>
+        <input id="cal-nota" class="campo" placeholder="Nota, o «17:30 dentista» para que te avise" spellcheck="false" autocomplete="off">
+        <button id="cal-meta" data-ico="arena" title="Marcar cuenta atrás para este día"></button>
+      </div>
+      <button class="cal-cuenta" id="cal-cuenta"></button>
+    </div>
+
+    <div class="vista v-red">
+      <div class="red-cabeza">
+        <span class="red-icono" data-ico="wifi"></span>
+        <div class="red-titulos">
+          <strong id="red-titulo">Red local</strong>
+          <small id="red-sub">Buscando...</small>
+        </div>
+        <span class="red-cuenta" id="red-cuenta"></span>
+        <button class="redondo pequeno" id="red-recargar" data-ico="recargar" title="Volver a buscar"></button>
+      </div>
+      <div class="red-tabs">
+        <button data-tab="dispositivos" class="activa">Dispositivos</button>
+        <button data-tab="puertos">Puertos</button>
+      </div>
+      <div class="tarjeta red-lista" id="red-lista"></div>
+      <span class="aviso-red" id="aviso-red"></span>
+    </div>
+
+    <div class="vista v-ajustes">
+      <small class="aj-seccion">Forma en reposo</small>
+      <div class="formas">
+        <button class="forma" data-forma="pildora">
+          <span class="muestra"><i></i></span>
+          <span class="texto"><strong>Píldora</strong><small>Fija, se abre con clic</small></span>
+        </button>
+        <button class="forma" data-forma="circulo">
+          <span class="muestra"><i></i></span>
+          <span class="texto"><strong>Círculo</strong><small>Se estira al pasar</small></span>
+        </button>
+        <button class="forma" data-forma="iphone">
+          <span class="muestra"><i></i></span>
+          <span class="texto"><strong>iPhone</strong><small>Flotante, con la hora</small></span>
+        </button>
+      </div>
+      <small class="aj-seccion">Dibujo de la isla</small>
+      <div class="disenos" id="disenos"></div>
+      <div class="aj-emoji">
+        <small class="aj-seccion">Emoji del estilo iPhone</small>
+        <div class="emojis" id="emojis"></div>
+      </div>
+      <small class="aj-seccion">Color de acento</small>
+      <div class="colores" id="colores"></div>
+      <div class="tarjeta opciones">
+        <label class="opcion"><span>Brillo de color con la música</span><input type="checkbox" data-ajuste="aura"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Fondo con la carátula</span><input type="checkbox" data-ajuste="ambiente"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Borde de color en la isla</span><input type="checkbox" data-ajuste="borde"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Solo en el escritorio<small class="nota-gris">Se oculta si una ventana la tapa</small></span><input type="checkbox" data-ajuste="soloEscritorio"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Notificaciones de Windows<small id="notis-nota"></small></span><input type="checkbox" data-ajuste="notis"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Ocultar los avisos de Windows<small class="nota-gris">Solo mientras la isla se ve; si está tapada, salen los de Windows</small></span><input type="checkbox" data-ajuste="ocultarWindows"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Sin avisos si hay una ventana encima<small class="nota-gris">Si una ventana tapa la isla, avisa Windows</small></span><input type="checkbox" data-ajuste="notisTapada"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Avisos de batería y carga</span><input type="checkbox" data-ajuste="bateria"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Recordatorios del calendario<small class="nota-gris">10 minutos antes y a la hora de tus notas con hora</small></span><input type="checkbox" data-ajuste="recordatorios"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Punto de micrófono y cámara<small class="nota-gris">Naranja: micrófono · Verde: cámara</small></span><input type="checkbox" data-ajuste="privacidad"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Copiar respuestas de Claude<small class="nota-gris">Copia el texto de la notificación de la app de Claude</small></span><input type="checkbox" data-ajuste="claudeCopia"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Historial del portapapeles</span><input type="checkbox" data-ajuste="portapapeles"><i class="interruptor"></i></label>
+        <label class="opcion"><span>Iniciar con Windows</span><input type="checkbox" id="aj-inicio"><i class="interruptor"></i></label>
+      </div>
+      <p class="aj-salud" id="aj-salud"></p>
+      <p class="aj-pie">Ctrl + 0 abre y cierra la isla · Ctrl + Ç cámara mini · Clic derecho para volver</p>
+    </div>
+
+    <div class="vista v-vol">
+      <span class="vol-ico" data-ico="volumen"></span>
+      <span class="vol-barra"><b></b></span>
+      <em class="vol-num"></em>
+    </div>
+
+    <div class="vista v-temporizador">
+      <div class="red-tabs">
+        <button data-tp="temporizador">Temporizador</button>
+        <button data-tp="pomodoro">Pomodoro</button>
+        <button data-tp="cronometro">Cronómetro</button>
+      </div>
+      <div class="tarjeta tp-cuerpo">
+        <div class="tp-anillo"><strong id="tp-numero"></strong></div>
+        <div class="tp-lado">
+          <span id="tp-fase"></span>
+          <div class="tp-botones">
+            <button class="redondo tp-play" id="tp-play" title="Empezar o pausar"></button>
+            <button class="redondo" id="tp-parar" data-ico="parar" title="Parar"></button>
+            <button class="redondo" id="tp-vuelta" data-ico="bandera" title="Marcar vuelta"></button>
+          </div>
+        </div>
+      </div>
+      <div class="tp-rapidos" id="tp-rapidos">
+        <button data-suma="-1">−1</button>
+        <button data-min="1">1 min</button>
+        <button data-min="5">5 min</button>
+        <button data-min="10">10 min</button>
+        <button data-min="25">25 min</button>
+        <button data-min="60">1 h</button>
+        <button data-suma="1">+1</button>
+      </div>
+      <div class="tp-vueltas" id="tp-vueltas"></div>
+    </div>
+
+    <div class="vista v-uso">
+      <div class="uso-fila">
+        <div class="tarjeta medidor" id="uso-cpu"><span>Procesador</span><b>–</b><i></i><small></small></div>
+        <div class="tarjeta medidor" id="uso-ram"><span>Memoria</span><b>–</b><i></i><small></small></div>
+        <div class="tarjeta medidor" id="uso-disco"><span>Disco</span><b>–</b><i></i><small></small></div>
+      </div>
+      <div class="tarjeta uso-red">
+        <span class="uso-ico" data-ico="bajar"></span><div><small>Bajada</small><b id="uso-baja">–</b></div>
+        <span class="uso-ico" data-ico="subir"></span><div><small>Subida</small><b id="uso-sube">–</b></div>
+      </div>
+      <p class="uso-pie" id="uso-encendido"></p>
+    </div>
+
+    <div class="vista v-notif">
+      <span class="notif-ico"></span>
+      <div class="textos">
+        <strong class="n-titulo"></strong>
+        <span class="n-texto"></span>
+      </div>
+    </div>
+
+    <div class="vista v-bat">
+      <span class="bat-ico"><b></b><i data-ico="rayo"></i></span>
+      <div class="textos">
+        <strong class="b-titulo"></strong>
+        <span class="b-texto"></span>
+      </div>
+      <span class="b-pct"></span>
+    </div>
+
+    <div class="vista v-portapapeles">
+      <div class="red-cabeza">
+        <span class="red-icono" data-ico="portapapeles"></span>
+        <div class="red-titulos">
+          <strong>Portapapeles</strong>
+          <small id="clip-sub">Lo último que has copiado</small>
+        </div>
+        <button class="redondo pequeno" id="clip-borrar" data-ico="papelera" title="Borrar historial"></button>
+      </div>
+      <div class="tarjeta red-lista" id="clip-lista"></div>
+      <span class="aviso-red" id="aviso-clip"></span>
+    </div>
+
+    <div class="vista v-camara">
+      <div class="visor">
+        <video autoplay muted playsinline></video>
+        <div class="flash"></div>
+        <span class="aviso-cam"></span>
+        <span class="punto-rec"></span>
+      </div>
+      <div class="acciones">
+        <div class="grupo">
+          <button class="redondo" id="btn-carpeta" data-ico="imagen" title="Ver fotos"></button>
+          <button class="redondo" id="btn-tamano" data-ico="reducir" title="Cámara mini flotante (Ctrl+Ç)"></button>
+        </div>
+        <button class="disparador" id="btn-foto" title="Hacer foto"></button>
+        <div class="grupo derecha">
+          <button class="redondo" id="btn-cerrar" data-ico="cerrar" title="Cerrar cámara"></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="app.js"></script>
+<script src="tiempo.js"></script>
+<script src="calendario.js"></script>
+<script src="red.js"></script>
+<script src="portapapeles.js"></script>
+<script src="avisos.js"></script>
+<script src="uso.js"></script>
+<script src="dibujos.js"></script>
+<script src="ajustes.js"></script>
+<script src="temporizador.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>
