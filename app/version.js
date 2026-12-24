@@ -34,7 +34,7 @@ document.getElementById('aj-version').addEventListener('click', () => sistema.ac
 
 sistema.versionEstrenada().then(v => v && setTimeout(() => encolarAviso('notif', () => pintarNotif({
   titulo: `Isla ${v.replace(/\.0$/, '')}`,
-  texto: 'Arreglados los clics que se quedaban pillados',
+  texto: 'El color de la carátula sigue al pasar el ratón',
   dibujo: 'subir',
   color: '#30d158'
 }), 7000), 2500))
