@@ -32,6 +32,14 @@ while ($null -ne ($l = [Console]::In.ReadLine())) {
     'ir' { $null = [M]::SetCursorPos([int]$p[1], [int]$p[2]); [M]::mouse_event(1, 0, 0, 0, [UIntPtr]::Zero) }
     'baja' { [M]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero) }
     'sube' { [M]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero) }
+    # todo seguido y desde aqui: mientras Windows arrastra algo, la isla no puede dar ordenes
+    'arrastra' {
+      $x = [int]$p[1]; $y = [int]$p[2]; $a = [int]$p[3]; $b = [int]$p[4]; $n = [int]$p[5]
+      [M]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 90
+      for ($i = 1; $i -le $n; $i++) { $null = [M]::SetCursorPos($x + ($a - $x) * $i / $n, $y + ($b - $y) * $i / $n); [M]::mouse_event(1, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 14 }
+      Start-Sleep -Milliseconds 250
+      [M]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+    }
     'derecho' { [M]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [M]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero) }
   }
   [Console]::Out.WriteLine('ya'); [Console]::Out.Flush()
@@ -73,12 +81,9 @@ app.whenReady().then(async () => {
   const arrastra = async (sel, hasta, pasos = 25) => {
     await ir(await punto(sel))
     await espera(140)
-    await orden('baja')
-    await espera(90)
-    await ir(hasta, pasos)
-    await espera(200)
-    await orden('sube')
-    await espera(500)
+    await orden(`arrastra ${Math.round(donde.x)} ${Math.round(donde.y)} ${Math.round(hasta.x)} ${Math.round(hasta.y)} ${pasos}`)
+    donde = hasta
+    await espera(600)
   }
   const estado = () => j('estado')
   const cerrar = async () => {
@@ -99,6 +104,14 @@ app.whenReady().then(async () => {
     const bien = cerrada === 'reposo' && abierta !== 'reposo' && otra !== abierta && otra !== 'reposo'
     return bien ? '' : `${cerrada} > ${abierta} > ${otra}`
   }
+  const ventanaGrande = async (dentro, borde) => {
+    const w = spawn('powershell.exe', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Windows.Forms; $f = New-Object System.Windows.Forms.Form; $f.Text = 'Navegador'; ${borde ? "$f.FormBorderStyle = 'None';" : ''} $f.WindowState = 'Maximized'; [System.Windows.Forms.Application]::Run($f)`])
+    await espera(6000)
+    await dentro()
+    w.kill()
+    await espera(3500)
+  }
+  const presentacion = () => BrowserWindow.getAllWindows().find(w => w.webContents.getURL().includes('bienvenida'))
   const abrir = async vista => {
     await cerrar()
     await clic('#isla')
@@ -158,6 +171,44 @@ app.whenReady().then(async () => {
       await espera(700)
       await arrastra('.v-ajustes .forma', FUERA)
     },
+    'ver la presentación y saltarla': async () => {
+      await abrir('panel')
+      await j("poner('ajustes'); document.getElementById('aj-presentacion').scrollIntoView({ block: 'center' })")
+      await espera(900)
+      await clic('#aj-presentacion')
+      await espera(4500)
+      await presentacion().webContents.executeJavaScript("$('saltar').click()")
+      await espera(3000)
+      console.log('      ventanas abiertas:', BrowserWindow.getAllWindows().length)
+    },
+    'bajarla con una ventana maximizada': () => ventanaGrande(async () => {
+      for (let i = 0; i < 3; i++) {
+        await ir({ x: 512, y: 300 })
+        await ir({ x: 512, y: 0 })
+        await espera(1300)
+        await clic('#isla')
+        await espera(500)
+        const una = await estado()
+        await clic('.nav [data-ir="1"]')
+        await espera(400)
+        const dos = await estado()
+        const bien = !['reposo', 'hover'].includes(una) && dos !== una && dos !== 'reposo'
+        console.log(bien ? '      bien' : '      MAL', una, '>', dos)
+        if (!bien) errores.push('con una ventana maximizada debajo')
+        await arrastra('.nav [data-ir="1"]', { x: 512, y: 640 })
+        await espera(1500)
+      }
+    }),
+    'esconderse por un juego estando abierta': async () => {
+      await abrir('panel')
+      await ventanaGrande(async () => {}, true)
+    },
+    'abrir y cerrar la cámara mini': async () => {
+      ipcMain.emit('abrirMini')
+      await espera(2500)
+      ipcMain.emit('cerrarMini')
+      await espera(800)
+    },
     'apretar mientras se cierra': async () => {
       await abrir('musica')
       await ir(await punto('.controles .play'))
@@ -173,6 +224,7 @@ app.whenReady().then(async () => {
       await caso()
       const mal = await sana()
       console.log(mal ? 'FALLO' : 'ok   ', nombre, mal)
+      if (mal) console.log('      detalle:', JSON.stringify(await j('({ estado, raton, cerca, escribiendo, recogida: recogida(), ultimoRaton })')), 'botón apretado:', await j('typeof pulsando === "undefined" ? null : pulsando'))
       if (!mal) continue
       errores.push(nombre)
       await espera(4000)

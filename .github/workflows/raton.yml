@@ -1,0 +1,24 @@
+name: Ratón
+on:
+  push:
+    branches: ['version-1.5.1']
+jobs:
+  raton:
+    runs-on: windows-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [anterior, nueva]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-audit --no-fund
+        working-directory: app
+      - if: matrix.app == 'anterior'
+        run: git worktree add ../v15 v1.5.0; cp -r app/node_modules ../v15/app/
+      - run: npx electron pruebas/raton.js ${{ matrix.app == 'anterior' && '../v15/app' || 'app' }}
+        timeout-minutes: 8
