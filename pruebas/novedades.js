@@ -240,7 +240,12 @@ app.whenReady().then(async () => {
     v.webContents.send('apartar', false)
     falla(await hasta('!recogida()'), 'en el escritorio está como siempre')
     if (process.platform === 'win32') {
+      const ps = orden => require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-Command', orden], { encoding: 'utf8' })
+      console.log('ventanas:', ps("(Get-Process | Where-Object MainWindowTitle | ForEach-Object { $_.ProcessName + ' «' + $_.MainWindowTitle + '»' }) -join ', '").trim())
+      ps('(New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1')
       await j("ajustes.ventana = 'aparta'; guardarAjustes()")
+      await espera(3000)
+      falla(!await j('recogida()'), 'con todo minimizado está suelta')
       const w = require('child_process').spawn('powershell.exe', ['-NoProfile', '-Command', "Add-Type -AssemblyName System.Windows.Forms; $f = New-Object System.Windows.Forms.Form; $f.Text = 'Navegador'; $f.WindowState = 'Maximized'; [System.Windows.Forms.Application]::Run($f)"], { windowsHide: false })
       falla(await hasta('recogida()', 20000), 'una ventana maximizada de verdad la recoge')
       w.kill()
