@@ -2,6 +2,10 @@
 
 Una Dynamic Island para Windows, hecha con Electron y PowerShell.
 
+<a href="https://github.com/Aza81/Isla-dinamica/releases/latest"><img src="capturas/descargar.png" alt="Descargar para Windows" height="52"></a>
+
+En la página que se abre, pulsa `Instalar-Isla` (el archivo `.exe`). Es gratis y luego se actualiza sola.
+
 ![Isla en reposo](capturas/reposo.png)
 
 | Panel | Temporizador | Tu PC |
