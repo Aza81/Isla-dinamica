@@ -100,8 +100,8 @@ function revisarRecogida() {
   clearTimeout(bajarTimer)
   bajarTimer = null
   if (si) {
-    cerca = raton = false
-    sistema.raton(false)
+    cerca = raton = pulsando = false
+    recibirClics(false)
   }
   moverBarras()
   if (typeof seguirLetra === 'function') seguirLetra()
@@ -158,6 +158,27 @@ function sobreCirculo(x, y, caja) {
 
 let ultimoRaton = null
 
+// ---- quién recibe los clics: la isla o lo que hay debajo ----
+// Un solo sitio lo decide y recuerda lo último que dijo, para que nunca quede una zona invisible que se los coma.
+let recibeClics = false
+let pulsando = false
+
+function recibirClics(si) {
+  // con el botón apretado no se suelta la ventana: Windows creería que sigue pulsado
+  if (!si && pulsando) return
+  if (si === recibeClics) return
+  recibeClics = si
+  sistema.raton(si)
+}
+
+const soltar = () => {
+  if (!pulsando) return
+  pulsando = false
+  recibirClics(raton)
+}
+window.addEventListener('pointerdown', () => pulsando = true, true)
+;['pointerup', 'pointercancel', 'dragend', 'drop', 'blur'].forEach(tipo => window.addEventListener(tipo, () => setTimeout(soltar), true))
+
 function comprobarRaton(x, y) {
   ultimoRaton = [x, y]
   if (recogida()) return mirarBorde(x, y)
@@ -171,8 +192,8 @@ function comprobarRaton(x, y) {
   else dentro = x >= caja.left - 14 && x <= caja.right + 14 && y >= caja.top - (flotante ? 10 : 0) && y <= caja.bottom
   if (dentro !== raton) {
     raton = dentro
-    sistema.raton(dentro)
   }
+  recibirClics(dentro)
   const estirada = estira && ['hover', 'aviso'].includes(estado)
   const atento = dentro || (estirada && x >= caja.left - 10 && x <= caja.right + 10 && y <= caja.bottom + 4)
   if (atento === cerca) return
@@ -268,25 +289,29 @@ function agujas() {
   isla.style.setProperty('--s', segundos * 6 + 'deg')
 }
 
-// las ondas de la música: 8 pasos por segundo en vez de 60, y solo las que se ven
+// las ondas de la música: fluidas, pero solo se mueven las que se ven
 let barrasTimer = null
-let pasoBarras = 0
+let barrasVistas = []
+let turnoBarras = 0
+
+function pasoDeBarras(ahora) {
+  barrasTimer = requestAnimationFrame(pasoDeBarras)
+  // en reposo, un fotograma de cada dos: a ese tamaño no se nota y gasta la mitad
+  if (estado === 'reposo' && ++turnoBarras % 2) return
+  const t = ahora / 1000
+  barrasVistas.forEach((barra, i) => {
+    const alto = .24 + .76 * Math.abs(Math.sin(t * (2.5 + i * .66) + i * 1.7) * Math.cos(t * (1.1 + i * .23) + i))
+    barra.style.transform = `scaleY(${alto.toFixed(3)})`
+  })
+}
 
 function moverBarras() {
   const anda = visible && !recogida() && musica.activo && musica.reproduciendo && ['reposo', 'aviso', 'musica'].includes(estado)
-  if (!anda) {
-    clearInterval(barrasTimer)
-    barrasTimer = null
-    return
-  }
-  if (barrasTimer) return
-  barrasTimer = setInterval(() => {
-    pasoBarras++
-    document.querySelectorAll(`.v-${estado} .barras i`).forEach((barra, i) => {
-      const alto = .28 + .72 * Math.abs(Math.sin(pasoBarras * (.31 + i * .083) + i * 1.7))
-      barra.style.transform = `scaleY(${alto.toFixed(2)})`
-    })
-  }, 125)
+  cancelAnimationFrame(barrasTimer)
+  barrasTimer = null
+  if (!anda) return
+  barrasVistas = [...document.querySelectorAll(`.v-${estado} .barras i`)]
+  barrasTimer = requestAnimationFrame(pasoDeBarras)
 }
 
 sistema.alApartar(si => {
@@ -297,7 +322,8 @@ sistema.alApartar(si => {
 sistema.alCambiarVisible(ahora => {
   visible = ahora
   if (!visible) {
-    raton = cerca = false
+    raton = cerca = pulsando = false
+    recibirClics(false)
     if (!['reposo', 'camara'].includes(estado) && !escribiendo) poner('reposo')
   } else {
     reloj()

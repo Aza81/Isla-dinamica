@@ -1,5 +1,5 @@
 const { app, BrowserWindow, ipcMain, screen, shell, Tray, Menu, dialog, nativeImage, session, globalShortcut, clipboard, powerSaveBlocker, safeStorage } = require('electron')
-const { spawn, execFileSync } = require('child_process')
+const { spawn, execFile, execFileSync } = require('child_process')
 const path = require('path')
 const fs = require('fs')
 const os = require('os')
@@ -169,15 +169,17 @@ let cursorCerca = false
 
 function mirarCursor() {
   if (!viva(ventana) || saliendo) return
-  let espera = 100
+  let espera = 60
   if (ventana.isVisible()) {
     const { x, y } = screen.getCursorScreenPoint()
     const caja = ventana.getBounds()
-    const cerca = x >= caja.x - 30 && x <= caja.x + caja.width + 30 && y >= caja.y - 30 && y <= caja.y + caja.height + 30
+    const cerca = x >= caja.x - 60 && x <= caja.x + caja.width + 60 && y >= caja.y - 30 && y <= caja.y + caja.height + 60
+    // fuera de su ventana no hay nada que pulsar
+    if (!cerca) recibirClics(false)
     const clave = `${x},${y}`
     // al salir se manda una última posición para que la isla se entere de que ya no está
     if ((cerca || cursorCerca) && clave !== ultimoCursor) ventana.webContents.send('cursor', x - caja.x, y - caja.y)
-    if (cerca) espera = 40
+    if (cerca) espera = 16
     cursorCerca = cerca
     ultimoCursor = clave
   }
@@ -394,7 +396,14 @@ const destinos = {
   discordApp: 'discord://-/channels/@me'
 }
 
-ipcMain.on('raton', (e, dentro) => viva(ventana) && ventana.setIgnoreMouseEvents(!dentro))
+// quien vigila el ratón es este proceso; si la isla se esconde, deja de recibir clics pase lo que pase
+let recibeClics = false
+function recibirClics(si) {
+  if (!viva(ventana) || si === recibeClics) return
+  recibeClics = si
+  ventana.setIgnoreMouseEvents(!si)
+}
+ipcMain.on('raton', (e, dentro) => recibirClics(Boolean(dentro) && viva(ventana) && ventana.isVisible()))
 
 ipcMain.handle('inicio', (e, activo) => {
   if (typeof activo === 'boolean') {
@@ -666,6 +675,7 @@ function mostrarVentana(mostrar) {
   // durante la presentación, la isla de verdad espera
   if (viva(presentacion)) mostrar = false
   if (!viva(ventana) || ventana.isVisible() === mostrar) return
+  recibirClics(false)
   if (mostrar) ventana.showInactive()
   else ventana.hide()
   ventana.webContents.send('visible', mostrar)
@@ -775,16 +785,31 @@ function restaurarAvisosWindows() {
   guardarConfig({ avisosOriginal: null })
 }
 
+// Pasa cada vez que una ventana tapa o destapa la isla: se hace en segundo plano para que no dé tirones.
+// Al cerrar Isla se usa la versión de arriba, que espera a terminar.
+const reg = args => new Promise(r => execFile('reg', args, { windowsHide: true, encoding: 'utf8', timeout: 4000 }, (error, salida) => r(error ? null : salida)))
+let turnoAvisos = Promise.resolve()
+
 function silenciarAvisosWindows(activo) {
   if (process.platform !== 'win32') return
-  if (activo && !avisosSilenciados) {
-    const actual = leerAvisosWindows()
-    if (actual === 0) return
-    guardarConfig({ avisosOriginal: actual === null ? 'ninguno' : actual })
-    avisosSilenciados = escribirAvisosWindows(0)
-  } else if (!activo) {
-    restaurarAvisosWindows()
-  }
+  turnoAvisos = turnoAvisos.then(async () => {
+    if (saliendo || activo === avisosSilenciados) return
+    if (activo) {
+      const m = (await reg(['query', CLAVE_AVISOS, '/v', VALOR_AVISOS]) || '').match(/0x([0-9a-f]+)/i)
+      const actual = m ? parseInt(m[1], 16) : null
+      if (actual === 0 || saliendo) return
+      guardarConfig({ avisosOriginal: actual === null ? 'ninguno' : actual })
+      avisosSilenciados = true
+      if (await reg(['add', CLAVE_AVISOS, '/v', VALOR_AVISOS, '/t', 'REG_DWORD', '/d', '0', '/f']) === null) avisosSilenciados = false
+    } else {
+      const original = leerConfig().avisosOriginal
+      const quitar = original === 'ninguno' || original === undefined || original === null
+      await reg(quitar ? ['delete', CLAVE_AVISOS, '/v', VALOR_AVISOS, '/f'] : ['add', CLAVE_AVISOS, '/v', VALOR_AVISOS, '/t', 'REG_DWORD', '/d', String(original), '/f'])
+      if (saliendo) return
+      avisosSilenciados = false
+      guardarConfig({ avisosOriginal: null })
+    }
+  }).catch(() => {})
 }
 
 ipcMain.on('silenciarWindows', (e, activo) => silenciarAvisosWindows(Boolean(activo)))

@@ -19,6 +19,13 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm install --no-audit --no-fund
         working-directory: app
+      - name: Ratón en la 1.5, para ver el fallo
+        continue-on-error: true
+        run: |
+          git worktree add ../v15 v1.5.0
+          npx electron pruebas/raton.js ../v15/app
+      - name: Ratón de verdad
+        run: npx electron pruebas/raton.js
       - name: Ayudante de Windows
         run: npm run prueba:ayudante
       - name: Arranque de la isla
