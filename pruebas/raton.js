@@ -229,6 +229,13 @@ app.whenReady().then(async () => {
   }
   try {
     execFileSync('powershell.exe', ['-NoProfile', '-Command', '(New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1'])
+    // recién arrancada en una máquina lenta aún está cargando: se empieza cuando ya nota el ratón
+    const arranque = Date.now()
+    await ir(await punto('#isla'))
+    while (!await j('raton') && Date.now() - arranque < 15000) await espera(50)
+    console.log('nota el ratón en', Date.now() - arranque, 'ms')
+    if (!await j('raton')) errores.push('la isla no nota el ratón')
+    await espera(1000)
     for (const [nombre, caso] of Object.entries(casos)) {
       await caso()
       const mal = await sana()
