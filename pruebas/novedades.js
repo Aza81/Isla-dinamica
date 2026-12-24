@@ -149,6 +149,8 @@ app.whenReady().then(async () => {
     falla(pedidos.filter(u => u.includes('lrclib')).length === pedidosLetra, 'no vuelve a pedir una letra que ya tiene')
     // el mismo color en reposo y con el ratón encima
     const color = `(e => [getComputedStyle(e('.interior')).backgroundImage, getComputedStyle(e('.ambiente')).opacity, getComputedStyle(isla, '::before').opacity].join())(s => document.querySelector(s))`
+    // sin transiciones: se compara el color final, no uno a medio cambiar
+    const quietas = await v.webContents.insertCSS('*, ::before, ::after { transition: none !important }')
     for (const forma of ['iphone', 'pildora']) {
       await j(`ajustes.forma = '${forma}'; guardarAjustes(); isla.style.setProperty('--tinte', 'rgb(200, 185, 175)'); poner('reposo')`)
       await espera(1000)
@@ -156,9 +158,12 @@ app.whenReady().then(async () => {
       await foto(forma + '-reposo')
       await j("poner('hover')")
       await espera(1000)
-      falla(quieta.includes('gradient') && await j(color) === quieta, `en ${forma} conserva el color de la carátula al pasar el ratón`)
+      const encima = await j(color)
+      if (encima !== quieta) console.log('      reposo:', quieta, '\n      encima:', encima)
+      falla(quieta.includes('gradient') && encima === quieta, `en ${forma} conserva el color de la carátula al pasar el ratón`)
       await foto(forma + '-encima')
     }
+    await v.webContents.removeInsertedCSS(quietas)
     await j("poner('reposo')")
     suena = false
     await espera(2800)
