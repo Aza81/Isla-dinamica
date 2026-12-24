@@ -35,6 +35,10 @@ global.fetch = async (url, opciones = {}) => {
     if (faltaPublico && !p.get('client_secret')) return json({ error: 'invalid_client' }, 401)
     return json({ access_token: 'ficha', refresh_token: 'otra' })
   }
+  if (url.startsWith('https://cdn.discordapp.com/')) {
+    const png = require('electron').nativeImage.createFromBitmap(Buffer.alloc(90 * 90 * 4, Buffer.from([200, 90, 60, 255])), { width: 90, height: 90 }).toPNG()
+    return { ok: true, status: 200, headers: new Headers(), arrayBuffer: async () => png }
+  }
   return json({}, 404)
 }
 
@@ -179,10 +183,19 @@ app.whenReady().then(async () => {
     await j('dc.mute.click()')
     falla(await hasta("!dc.mute.classList.contains('callado')") && !voz.mute, 'y te vuelve a activar')
     await j("poner('reposo')")
-    evento('NOTIFICATION_CREATE', { channel_id: '5', title: 'Ana', body: 'x', message: { type: 3 } })
+    evento('NOTIFICATION_CREATE', { channel_id: '5', icon_url: 'https://cdn.discordapp.com/avatars/2/x.png', title: 'Ana', body: 'x', message: { type: 3 } })
     falla(await hasta("estado === 'notif' && notifTitulo.textContent === 'Ana' && Boolean(accionNotif)", 10000), 'avisa de una llamada')
     falla(await j("notifIco.querySelector('img')?.src.endsWith('discord.svg') && notifIco.querySelector('img').naturalWidth > 0"), 'con el logo de Discord')
+    falla(await j("notifIco.classList.contains('con-foto') && notifIco.style.background.includes('data:image')"), 'y la foto de quien llama')
     await foto('llamada')
+
+    // foto de quien escribe, desde lo que devuelve Windows
+    const cara = require('electron').nativeImage.createFromBitmap(Buffer.alloc(300 * 200 * 4, Buffer.from([60, 120, 240, 255])), { width: 300, height: 200 }).toDataURL()
+    await j(`poner('reposo'); pintarNotif({ app: 'WhatsApp', titulo: 'Grupo de prueba', texto: 'Ana: ¿quedamos?', foto: ${JSON.stringify(cara)}, icono: ${JSON.stringify(LOGO)} }); poner('notif')`)
+    falla(await j("notifIco.classList.contains('con-foto') && notifIco.querySelector('img').naturalWidth > 0"), 'enseña la foto y la app de quien escribe')
+    await foto('mensaje')
+    await j(`pintarNotif({ app: 'WhatsApp', titulo: 'x', texto: 'y', icono: ${JSON.stringify(LOGO)} })`)
+    falla(await j("!notifIco.classList.contains('con-foto') && !notifIco.querySelector('img') && notifIco.classList.contains('con-imagen')"), 'sin foto, el icono de la app')
     await j('ultimaLlamada = 0')
     falla(await j("esLlamada({app:'Discord', titulo:'Ana', texto:'Llamada entrante'}) && !esLlamada({app:'Discord', titulo:'Ana', texto:'luego te llamo'})"), 'distingue una llamada de un mensaje')
     await j('dc.colgar.click()')

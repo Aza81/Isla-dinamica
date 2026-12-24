@@ -34,6 +34,8 @@ jobs:
           git worktree add ../anterior v1.2.0
           npx electron pruebas/rendimiento.js ../anterior/app
           npx electron pruebas/rendimiento.js app
+          npx electron pruebas/rendimiento.js ../anterior/app
+          npx electron pruebas/rendimiento.js app
       - name: Crear el instalador
         run: npm run instalador
       - name: Crear una versión más nueva, solo para probar

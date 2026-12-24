@@ -77,6 +77,19 @@ foreach ($app in 'Microsoft.Windows.Explorer', 'powershell.exe') {
   }
   Comprobar "saca el icono de $app" $bien
 }
+# un aviso de verdad con foto, como los de Discord o WhatsApp
+$foto = Join-Path $env:TEMP 'foto prueba.png'
+$b = New-Object System.Drawing.Bitmap 64, 64
+[System.Drawing.Graphics]::FromImage($b).Clear([System.Drawing.Color]::Orange)
+$b.Save($foto)
+$null = [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+$null = [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom, ContentType = WindowsRuntime]
+$x = New-Object Windows.Data.Xml.Dom.XmlDocument
+$x.LoadXml("<toast><visual><binding template='ToastGeneric'><image placement='appLogoOverride' src='$(([Uri]$foto).AbsoluteUri)'/><text>Ana</text><text>Mensaje de prueba</text></binding></visual></toast>")
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe').Show((New-Object Windows.UI.Notifications.ToastNotification $x))
+Start-Sleep 3
+Comprobar 'saca la foto de quien escribe' ("$(Pedir 'foto Ana|Mensaje de prueba')" -like 'data:image/png*')
+Comprobar 'no ensena la foto de otro aviso' ($null -eq (Pedir 'foto Ana|Otro mensaje'))
 Comprobar 'sin icono no se rompe' ($null -eq (Pedir 'iconoapp NoExiste.exe'))
 Comprobar 'lista los puertos' (@((Pedir 'puertos').puertos).Count -gt 0)
 

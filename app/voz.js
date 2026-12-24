@@ -95,7 +95,7 @@ let ultimaLlamada = 0
 // también valen las notificaciones de Windows, así que funciona sin conectar Discord
 const esLlamada = n => /discord/i.test(n.app || '') && /llamada entrante|te está llamando|incoming call|is calling|started a call|ha iniciado una llamada/i.test(`${n.titulo} ${n.texto}`)
 
-function avisarLlamada(nombre, imagen) {
+function avisarLlamada(nombre, foto) {
   if (Date.now() - ultimaLlamada < 15000 || noMolestar()) return
   ultimaLlamada = Date.now()
   sistema.asomar(12000)
@@ -103,8 +103,8 @@ function avisarLlamada(nombre, imagen) {
     app: 'Discord',
     titulo: nombre || 'Llamada de Discord',
     texto: 'Te está llamando · pulsa para abrir',
-    icono: imagen,
-    logo: imagen ? '' : 'discord',
+    foto,
+    logo: 'discord',
     color: '#5865f2',
     accion: () => sistema.abrir('discordApp')
   }), 11000, 15000, true)
@@ -115,7 +115,7 @@ sistema.alDiscordCara((id, imagen) => {
   caras.set(id, imagen)
   pintarVoz(voz)
 })
-sistema.alDiscordLlamada(quien => avisarLlamada(quien.nombre))
+sistema.alDiscordLlamada(quien => avisarLlamada(quien.nombre, quien.foto))
 sistema.discord().then(pintarVoz)
 
 document.getElementById('aj-discord').addEventListener('click', () => poner('discord'))

@@ -343,6 +343,82 @@ function LogoApp($n) {
 }
 $notisAcceso = ''
 
+# Foto de la persona o del grupo. Windows no la da por la via normal: esta en la notificacion original,
+# en su base de datos de avisos. Se abre solo para leer, con el SQLite que trae Windows.
+$codigoAvisos = @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public class Avisos {
+  const string S = "winsqlite3.dll";
+  [DllImport(S)] static extern int sqlite3_open_v2(byte[] ruta, out IntPtr bd, int marcas, IntPtr nada);
+  [DllImport(S)] static extern int sqlite3_busy_timeout(IntPtr bd, int ms);
+  [DllImport(S)] static extern int sqlite3_prepare_v2(IntPtr bd, byte[] sql, int n, out IntPtr orden, IntPtr resto);
+  [DllImport(S)] static extern int sqlite3_bind_int64(IntPtr orden, int i, long valor);
+  [DllImport(S)] static extern int sqlite3_step(IntPtr orden);
+  [DllImport(S)] static extern IntPtr sqlite3_column_blob(IntPtr orden, int c);
+  [DllImport(S)] static extern int sqlite3_column_bytes(IntPtr orden, int c);
+  [DllImport(S)] static extern int sqlite3_finalize(IntPtr orden);
+  [DllImport(S)] static extern int sqlite3_close(IntPtr bd);
+
+  static byte[] Utf8(string t) { return Encoding.UTF8.GetBytes(t + "\0"); }
+
+  // primero la que tiene ese numero, y detras las ultimas que han llegado
+  public static string[] Leer(string ruta, long id) {
+    var salen = new List<string>();
+    IntPtr bd;
+    if (sqlite3_open_v2(Utf8(ruta), out bd, 1, IntPtr.Zero) != 0) { sqlite3_close(bd); return salen.ToArray(); }
+    try {
+      sqlite3_busy_timeout(bd, 400);
+      IntPtr orden;
+      if (sqlite3_prepare_v2(bd, Utf8("SELECT Payload FROM Notification WHERE Type='toast' ORDER BY Id=?1 DESC, ArrivalTime DESC LIMIT 12"), -1, out orden, IntPtr.Zero) != 0) return salen.ToArray();
+      sqlite3_bind_int64(orden, 1, id);
+      while (sqlite3_step(orden) == 100) {
+        int n = sqlite3_column_bytes(orden, 0);
+        if (n < 4 || n > 200000) continue;
+        var b = new byte[n];
+        Marshal.Copy(sqlite3_column_blob(orden, 0), b, 0, n);
+        salen.Add((b[1] == 0 ? Encoding.Unicode : Encoding.UTF8).GetString(b).Trim('\0', '\uFEFF'));
+      }
+      sqlite3_finalize(orden);
+    } finally { sqlite3_close(bd); }
+    return salen.ToArray();
+  }
+}
+'@
+
+function FotoAviso($id, $titulo, $texto, $app) {
+  if (-not ('Avisos' -as [type])) { Add-Type -TypeDefinition $codigoAvisos }
+  $limpio = { param($t) "$t" -replace '\s+', ' ' }
+  $buscado = (& $limpio "$titulo $texto").Trim()
+  foreach ($cuerpo in [Avisos]::Leer("$env:LOCALAPPDATA\Microsoft\Windows\Notifications\wpndatabase.db", [long]$id)) {
+    $x = New-Object System.Xml.XmlDocument
+    $x.XmlResolver = $null
+    try { $x.LoadXml($cuerpo) } catch { continue }
+    # tiene que decir lo mismo: asi nunca sale la foto de otra persona
+    $dice = (& $limpio (@($x.SelectNodes('//visual//text') | Where-Object { $_.GetAttribute('placement') -ne 'attribution' } | ForEach-Object { $_.InnerText }) -join ' ')).Trim()
+    if (-not $buscado -or $dice -ne $buscado) { continue }
+    $imagen = $x.SelectNodes('//visual//image') | Where-Object { $_.GetAttribute('placement') -eq 'appLogoOverride' } | Select-Object -First 1
+    if (-not $imagen) { return $null }
+    $src = $imagen.GetAttribute('src')
+    if ($src -match '^https://') { return $src }
+    if ($src -match '^ms-appdata:///(local|roaming|temp)/(.+)$') {
+      $sitio = @{ local = 'LocalState'; roaming = 'RoamingState'; temp = 'TempState' }[$Matches[1]]
+      $ruta = "$env:LOCALAPPDATA\Packages\$(($app -split '!')[0])\$sitio\" + [Uri]::UnescapeDataString($Matches[2])
+    } elseif ($src -match '^file:') { $ruta = ([Uri]$src).LocalPath }
+    else { $ruta = $src }
+    # nada de rutas de red: abrirlas mandaria tu usuario a otro equipo
+    if ($ruta -notmatch '^[A-Za-z]:[\\/]') { return $null }
+    $archivo = Get-Item -LiteralPath $ruta
+    if (-not $archivo -or $archivo.Length -lt 60 -or $archivo.Length -gt 3MB) { return $null }
+    $b = [System.IO.File]::ReadAllBytes($archivo.FullName)
+    $tipo = if ($b[0] -eq 0x89) { 'png' } elseif ($b[0] -eq 0xFF) { 'jpeg' } elseif ($b[0] -eq 0x47) { 'gif' } elseif ($b[0] -eq 0x52 -and $b[8] -eq 0x57) { 'webp' } else { return $null }
+    return "data:image/$tipo;base64," + [Convert]::ToBase64String($b)
+  }
+}
+
 function Notificaciones {
   $oyente = [Windows.UI.Notifications.Management.UserNotificationListener]::Current
   if ($script:notisAcceso -ne 'Allowed') {
@@ -366,7 +442,10 @@ function Notificaciones {
     $resto = ''
     if ($textos.Count -gt 1) { $resto = ($textos[1..($textos.Count - 1)] -join ' ') }
     $icono = LogoApp $n
-    $nuevas += @{ app = $app; icono = $icono; titulo = $(if ($textos.Count -gt 0) { $textos[0] } else { '' }); texto = $resto }
+    $titulo = $(if ($textos.Count -gt 0) { $textos[0] } else { '' })
+    $foto = $null
+    try { $foto = FotoAviso $n.Id $titulo $resto $n.AppInfo.AppUserModelId } catch {}
+    $nuevas += @{ app = $app; icono = $icono; foto = $foto; titulo = $titulo; texto = $resto }
   }
   @{ acceso = 'Allowed'; nuevas = @($nuevas | Select-Object -First 4) }
 }
@@ -500,6 +579,7 @@ while ($true) {
         $respuesta = $true
       }
       'iconoapp' { $respuesta = IconoApp $valor }
+      'foto' { $p = $valor -split '\|'; $respuesta = FotoAviso 0 $p[0] $p[1] '' }
       'control' { $respuesta = Controlar $valor }
       'ubicacion' {
         Add-Type -AssemblyName System.Device

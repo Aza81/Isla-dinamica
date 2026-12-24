@@ -55,7 +55,21 @@ function pintarNotif(n) {
   let hash = 0
   for (const letra of app || '?') hash = (hash * 31 + letra.charCodeAt(0)) % 360
   notifIco.classList.toggle('con-dibujo', Boolean(n.dibujo || n.logo))
-  if (n.logo) {
+  notifIco.classList.toggle('con-foto', Boolean(n.foto))
+  if (n.foto) {
+    // la persona o el grupo, y en la esquina la app por la que escribe
+    notifIco.classList.remove('con-imagen', 'con-dibujo')
+    notifIco.replaceChildren()
+    notifIco.style.background = `center / cover no-repeat url("${n.foto}"), #2c2c2e`
+    const chapa = n.logo ? `logos/${n.logo}.svg` : n.icono
+    if (chapa) {
+      const img = document.createElement('img')
+      img.src = chapa
+      if (n.logo) img.style.background = n.color
+      img.classList.toggle('logo', Boolean(n.logo))
+      notifIco.append(img)
+    }
+  } else if (n.logo) {
     const img = document.createElement('img')
     img.src = `logos/${n.logo}.svg`
     notifIco.classList.remove('con-imagen')
@@ -126,7 +140,7 @@ async function revisarNotificaciones() {
         n = { ...n, texto: 'Copiado al portapapeles · ' + texto }
       }
     }
-    if (esLlamada(n)) return avisarLlamada(n.titulo, n.icono)
+    if (esLlamada(n)) return avisarLlamada(n.titulo, n.foto)
     if (!tapada && !noMolestar()) encolarAviso('notif', () => pintarNotif(n), 5200)
   })
 }

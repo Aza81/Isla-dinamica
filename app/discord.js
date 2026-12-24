@@ -163,7 +163,7 @@ module.exports = function crearDiscord({ leer, guardar, avisar, cara, llamada })
       cambio()
     } else if (m.evt === 'NOTIFICATION_CREATE') {
       // tipo 3 = alguien ha empezado una llamada
-      if ((d.message && d.message.type === 3) || LLAMADA.test(d.body || '')) llamada({ nombre: d.title || 'Alguien' })
+      if ((d.message && d.message.type === 3) || LLAMADA.test(d.body || '')) llamada({ nombre: d.title || 'Alguien', foto: d.icon_url })
     }
   }
 

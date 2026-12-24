@@ -415,7 +415,7 @@ const discord = crearDiscord({
   guardar: guardarDiscord,
   avisar: estado => alaIsla('discord', estado),
   cara: (id, imagen) => alaIsla('discordCara', id, imagen),
-  llamada: quien => alaIsla('discordLlamada', quien)
+  llamada: async ({ nombre, foto }) => alaIsla('discordLlamada', { nombre, foto: foto ? await fotoPequena(foto, /^https:\/\/(cdn|media)\.discordapp\.(com|net)\//) : null })
 })
 ipcMain.handle('discord', () => discord.estado())
 ipcMain.handle('discordMandar', (e, que) => discord.mandar(que))
@@ -543,7 +543,35 @@ ipcMain.handle('red', () => {
 
 ipcMain.on('copiar', (e, texto) => clipboard.writeText(String(texto)))
 
-ipcMain.handle('notificaciones', () => pedir('notis'))
+// Las fotos llegan a tamaño completo o como dirección de internet; a la isla van pequeñas y ya listas.
+async function fotoPequena(foto, sitio = /^https:\/\//) {
+  try {
+    let bytes
+    if (/^data:image\//.test(foto)) bytes = Buffer.from(foto.slice(foto.indexOf(',') + 1), 'base64')
+    else if (sitio.test(foto)) {
+      const r = await fetch(foto, { signal: AbortSignal.timeout(4000) })
+      if (!r.ok || Number(r.headers.get('content-length')) > 3e6) return null
+      bytes = Buffer.from(await r.arrayBuffer())
+    } else return null
+    const imagen = nativeImage.createFromBuffer(bytes)
+    // un webp o un gif no los sabe encoger, pero la isla sí los enseña
+    if (imagen.isEmpty()) return /^data:image\/(webp|gif)/.test(foto) && bytes.length < 400000 ? foto : null
+    const { width, height } = imagen.getSize()
+    const lado = Math.min(width, height)
+    return imagen.crop({ x: (width - lado) >> 1, y: (height - lado) >> 1, width: lado, height: lado })
+      .resize({ width: Math.min(lado, 128), height: Math.min(lado, 128), quality: 'better' }).toDataURL()
+  } catch {
+    return null
+  }
+}
+
+ipcMain.handle('notificaciones', async () => {
+  const datos = await pedir('notis')
+  if (datos && datos.nuevas) {
+    datos.nuevas = await Promise.all([].concat(datos.nuevas).map(async n => ({ ...n, foto: n.foto ? await fotoPequena(n.foto) : null })))
+  }
+  return datos
+})
 
 // ---- cuándo se esconde la isla ----
 // "Solo en el escritorio": si una ventana la tapa. "Modo juego": si hay algo a pantalla completa.
