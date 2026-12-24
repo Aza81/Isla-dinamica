@@ -34,7 +34,7 @@ document.getElementById('aj-version').addEventListener('click', () => sistema.ac
 
 sistema.versionEstrenada().then(v => v && setTimeout(() => encolarAviso('notif', () => pintarNotif({
   titulo: `Isla ${v.replace(/\.0$/, '')}`,
-  texto: 'Letra, Discord y temas. Clic derecho para verlos',
+  texto: 'Copia las respuestas de Claude y ChatGPT',
   dibujo: 'subir',
   color: '#30d158'
 }), 7000), 2500))

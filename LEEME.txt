@@ -34,6 +34,11 @@ La pantalla de red tiene dos pestañas. En "Dispositivos" ves todo lo conectado 
 Calendario:
 Puedes poner notas a cualquier día. Con el botón del reloj de arena marcas un día como cuenta atrás (por ejemplo un examen) y la isla te enseña abajo los días que faltan.
 
+NOVEDADES DE LA VERSIÓN 1.3.1
+
+Copiar respuestas de la IA:
+Antes solo funcionaba con Claude; ahora también con ChatGPT.
+
 NOVEDADES DE LA VERSIÓN 1.3
 
 Letra de la canción:
@@ -113,8 +118,8 @@ Si la ventana activa (por ejemplo una maximizada) tapa el sitio de la isla, o la
 Menos memoria:
 Hay un "Modo ahorro de memoria" (activado por defecto) en el menú del icono de la bandeja: quita el proceso de gráficos, mete red y audio dentro del proceso principal y limita la memoria de JavaScript. Si notas las animaciones menos fluidas, desmárcalo ahí (la isla se reinicia sola). Además el ayudante de Windows libera memoria cada cierto tiempo.
 
-Copiar respuestas de Claude:
-En Ajustes hay un interruptor (apagado por defecto). Si lo enciendes, cuando la app de escritorio de Claude lance una notificación de Windows, la isla copia su texto al portapapeles. Ojo: solo copia lo que sale en la notificación, que suele ir cortado, y Claude normalmente no notifica si tienes su ventana delante.
+Copiar respuestas de la IA:
+En Ajustes hay un interruptor (apagado por defecto). Si lo enciendes, cuando la app de escritorio de Claude o la de ChatGPT lancen una notificación de Windows, la isla copia su texto al portapapeles. Ojo: solo copia lo que sale en la notificación, que suele ir cortado, y normalmente no avisan si tienes su ventana delante. No funciona si las usas desde el navegador.
 
 Avisos de batería:
 Al enchufar o desenchufar el cargador, al bajar del 20% y del 10%, y al llegar al 100%. Se pueden apagar en Ajustes.

@@ -6,8 +6,9 @@ const FORMAS = ['pildora', 'circulo', 'iphone']
 const EMOJIS = ['😎', '😴', '🔥', '🎧', '☕', '🌙', '✨', '😊']
 const TEMAS = { azul: '#0a84ff', verde: '#30d158', naranja: '#ff9f0a', rojo: '#ff453a', rosa: '#ff375f', morado: '#bf5af2', cielo: '#64d2ff', blanco: '#f2f2f7' }
 const FONDOS = { negro: '0, 0, 0', grafito: '30, 30, 33', noche: '9, 18, 44', bosque: '6, 34, 26', ciruela: '36, 12, 44', vino: '48, 10, 20' }
-const ajustes = { letra: true, letraReposo: false, tono: 210, fondo: 'negro', tamano: 100, transparencia: 0, forma: guardado.circulo ? 'circulo' : 'pildora', aura: true, ambiente: true, dibujo: 'reloj', emoji: '😎', tema: 'azul', borde: false, notis: true, bateria: true, portapapeles: true, claudeCopia: false, notisTapada: true, soloEscritorio: false, ocultarWindows: true, recordatorios: true, privacidad: true, juego: true, ...guardado }
+const ajustes = { letra: true, letraReposo: false, tono: 210, fondo: 'negro', tamano: 100, transparencia: 0, forma: guardado.circulo ? 'circulo' : 'pildora', aura: true, ambiente: true, dibujo: 'reloj', emoji: '😎', tema: 'azul', borde: false, notis: true, bateria: true, portapapeles: true, iaCopia: guardado.claudeCopia === true, notisTapada: true, soloEscritorio: false, ocultarWindows: true, recordatorios: true, privacidad: true, juego: true, ...guardado }
 delete ajustes.circulo
+delete ajustes.claudeCopia
 if (!FORMAS.includes(ajustes.forma)) ajustes.forma = 'pildora'
 if (ajustes.emoji !== '' && !EMOJIS.includes(ajustes.emoji)) ajustes.emoji = EMOJIS[0]
 if (ajustes.tema !== 'propio' && !TEMAS[ajustes.tema]) ajustes.tema = 'azul'

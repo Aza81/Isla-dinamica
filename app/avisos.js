@@ -133,7 +133,7 @@ async function revisarNotificaciones() {
   tapadaAntes = tapada
 
   ;[].concat(r.nuevas || []).forEach(n => {
-    if (ajustes.claudeCopia === true && /claude/i.test(n.app || '')) {
+    if (ajustes.iaCopia && /\b(claude|chatgpt)\b/i.test(n.app || '')) {
       const texto = (n.texto || n.titulo || '').trim()
       if (texto) {
         sistema.copiar(texto)

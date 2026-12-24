@@ -205,6 +205,24 @@ app.whenReady().then(async () => {
     await j('sistema.discordOlvidar()')
     falla(await hasta("!voz.vinculado && !orden.includes('discord')"), 'se puede desconectar')
 
+    // ---- respuestas de la IA ----
+    const { clipboard } = require('electron')
+    let avisos = []
+    ipcMain.removeHandler('notificaciones')
+    ipcMain.handle('notificaciones', () => ({ acceso: 'Allowed', nuevas: avisos.splice(0) }))
+    const llegaDe = async (app, texto) => {
+      clipboard.writeText('antes')
+      avisos = [{ app, titulo: 'Respuesta', texto }]
+      await j('notisSiguiente = 0; mirarNotificaciones()')
+      await espera(300)
+      return clipboard.readText()
+    }
+    falla(await llegaDe('ChatGPT', 'hola') === 'antes', 'apagado, no copia nada')
+    await j('ajustes.iaCopia = true; guardarAjustes()')
+    falla(await llegaDe('ChatGPT', 'desde ChatGPT') === 'desde ChatGPT', 'copia la respuesta de ChatGPT')
+    falla(await llegaDe('Claude', 'desde Claude') === 'desde Claude', 'y la de Claude')
+    falla(await llegaDe('WhatsApp', 'pregunta a chatgpt') === 'antes', 'los mensajes de otras apps no')
+
     // ---- temas ----
     await espera(500)
     await j("poner('ajustes')")
