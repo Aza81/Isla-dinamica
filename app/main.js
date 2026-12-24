@@ -113,11 +113,16 @@ function viva(win) {
   return Boolean(win) && !win.isDestroyed()
 }
 
+// La isla no se esconde con hide(): al volver a enseñarla, Windows ya no le pasaba los clics hasta reiniciarla.
+// En su lugar se va fuera de la pantalla.
+const LEJOS = -20000
+let fuera = true
+
 function colocar() {
   if (!viva(ventana)) return
   const { bounds } = screen.getPrimaryDisplay()
   const ancho = Math.round(ANCHO * escala)
-  ventana.setBounds({ x: Math.round(bounds.x + (bounds.width - ancho) / 2), y: bounds.y, width: ancho, height: Math.round(ALTO * escala) })
+  ventana.setBounds({ x: Math.round(bounds.x + (bounds.width - ancho) / 2), y: fuera ? LEJOS : bounds.y, width: ancho, height: Math.round(ALTO * escala) })
 }
 
 // tamaño de la isla: la ventana crece con ella
@@ -158,7 +163,10 @@ function crearVentana() {
   ventana.setAlwaysOnTop(true, 'screen-saver')
   ventana.setIgnoreMouseEvents(true)
   ventana.loadFile('index.html')
-  ventana.once('ready-to-show', () => mostrarVentana(true))
+  ventana.once('ready-to-show', () => {
+    ventana.showInactive()
+    mostrarVentana(true)
+  })
   ventana.webContents.on('will-navigate', e => e.preventDefault())
   ventana.webContents.once('did-finish-load', mirarCursor)
 }
@@ -170,7 +178,7 @@ let cursorCerca = false
 function mirarCursor() {
   if (!viva(ventana) || saliendo) return
   let espera = 60
-  if (ventana.isVisible()) {
+  if (!fuera) {
     const { x, y } = screen.getCursorScreenPoint()
     const caja = ventana.getBounds()
     const cerca = x >= caja.x - 60 && x <= caja.x + caja.width + 60 && y >= caja.y - 30 && y <= caja.y + caja.height + 60
@@ -403,7 +411,7 @@ function recibirClics(si) {
   recibeClics = si
   ventana.setIgnoreMouseEvents(!si)
 }
-ipcMain.on('raton', (e, dentro) => recibirClics(Boolean(dentro) && viva(ventana) && ventana.isVisible()))
+ipcMain.on('raton', (e, dentro) => recibirClics(Boolean(dentro) && viva(ventana) && !fuera))
 
 ipcMain.handle('inicio', (e, activo) => {
   if (typeof activo === 'boolean') {
@@ -663,7 +671,7 @@ let vecesCompleta = 0
 async function mirarVentanas() {
   if (!viva(ventana)) return null
   const caja = ventana.getBounds()
-  const dip = { x: Math.round(caja.x + caja.width / 2 - 70 * escala), y: caja.y + 4, width: Math.round(140 * escala), height: Math.round(34 * escala) }
+  const dip = { x: Math.round(caja.x + caja.width / 2 - 70 * escala), y: screen.getPrimaryDisplay().bounds.y + 4, width: Math.round(140 * escala), height: Math.round(34 * escala) }
   const r = screen.dipToScreenRect ? screen.dipToScreenRect(null, dip) : dip
   // null = Windows no ha contestado a tiempo: se queda como estaba
   const datos = await pedir('vigila', `${r.x} ${r.y} ${r.width} ${r.height} ${process.pid}`)
@@ -674,10 +682,10 @@ async function mirarVentanas() {
 function mostrarVentana(mostrar) {
   // durante la presentación, la isla de verdad espera
   if (viva(presentacion)) mostrar = false
-  if (!viva(ventana) || ventana.isVisible() === mostrar) return
+  if (!viva(ventana) || !fuera === mostrar) return
   recibirClics(false)
-  if (mostrar) ventana.showInactive()
-  else ventana.hide()
+  fuera = !mostrar
+  colocar()
   ventana.webContents.send('visible', mostrar)
 }
 
@@ -713,7 +721,7 @@ ipcMain.on('esconder', (e, opciones) => {
 })
 
 ipcMain.handle('islaTapada', async () => {
-  if (!viva(ventana) || !ventana.isVisible()) return true
+  if (!viva(ventana) || fuera) return true
   const reciente = ultimaMirada && Date.now() - ultimaMirada.hora < 1800
   const v = reciente ? ultimaMirada : await mirarVentanas()
   return Boolean(v && v.tapa)

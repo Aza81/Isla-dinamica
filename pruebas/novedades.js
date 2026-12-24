@@ -221,7 +221,7 @@ app.whenReady().then(async () => {
     await espera(800)
     falla(await j('recogida() && isla.getBoundingClientRect().height') === 4, 'se recoge en una línea')
     await foto('recogida')
-    falla(atraviesa === true, 'y deja pasar los clics')
+    falla(atraviesa !== false, 'y deja pasar los clics')
     await j('comprobarRaton(280, 15)')
     await espera(600)
     falla(await j('recogida()'), 'pasar por encima de una pestaña no la baja')

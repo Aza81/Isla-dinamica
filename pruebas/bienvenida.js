@@ -22,6 +22,8 @@ const espera = ms => new Promise(r => setTimeout(r, ms))
 const config = () => JSON.parse(fs.readFileSync(path.join(datos, 'config.json'), 'utf8'))
 const ventana = nombre => BrowserWindow.getAllWindows().find(v => v.webContents.getURL().includes(nombre))
 
+const aLaVista = () => ventana('index.html').getBounds().y > -1000
+
 app.whenReady().then(async () => {
   try {
     for (let i = 0; i < 100 && !(ventana('bienvenida') && ventana('bienvenida').isVisible()); i++) await espera(50)
@@ -41,7 +43,7 @@ app.whenReady().then(async () => {
       await espera(ms)
       await foto(nombre)
     }
-    falla(!isla.isVisible(), 'la isla de verdad espera')
+    falla(!aLaVista(), 'la isla de verdad espera')
     falla(await hasta("!panel.classList.contains('pildora')"), 'crece')
     const sigue = async nombre => {
       const antes = await j('paso')
@@ -86,17 +88,17 @@ app.whenReady().then(async () => {
     }
     const final = await j('(c => [c.left + c.width / 2, c.top, c.width, c.height].map(Math.round).join())(panel.getBoundingClientRect())').catch(() => '')
     await espera(1500)
-    falla(!ventana('bienvenida') && isla.isVisible(), 'se convierte en la isla de verdad')
+    falla(!ventana('bienvenida') && aLaVista(), 'se convierte en la isla de verdad')
     console.log('final', final, 'isla', await i('(c => [c.width, c.height, c.top].map(Math.round).join())(isla.getBoundingClientRect())'))
     falla(config().bienvenida === 'vista', 'no vuelve a salir')
     falla(JSON.parse(await i("localStorage.getItem('ajustes')")).letraReposo === true, 'queda guardado')
     await i('sistema.verBienvenida()')
     await espera(2500)
-    falla(Boolean(ventana('bienvenida')) && !isla.isVisible(), 'se puede ver otra vez desde Ajustes')
+    falla(Boolean(ventana('bienvenida')) && !aLaVista(), 'se puede ver otra vez desde Ajustes')
     falla(await ventana('bienvenida').webContents.executeJavaScript('a.tema') === 'rosa', 'y parte de lo que ya tienes')
     ventana('bienvenida').close()
     await espera(500)
-    falla(isla.isVisible(), 'al cerrarla a la fuerza vuelve la isla')
+    falla(aLaVista(), 'al cerrarla a la fuerza vuelve la isla')
   } catch (e) {
     errores.push(e.stack)
   }

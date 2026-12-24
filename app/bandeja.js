@@ -43,6 +43,8 @@ function fichaArchivo(archivo) {
   ficha.addEventListener('dblclick', () => sistema.abrirArchivo(archivo.ruta))
   ficha.addEventListener('dragstart', evento => {
     evento.preventDefault()
+    // a partir de aquí lleva el ratón Windows, y no avisa al soltar
+    pulsando = false
     sistema.sacarArchivo(archivo.ruta)
   })
   return ficha

@@ -162,6 +162,7 @@ let ultimoRaton = null
 // Un solo sitio lo decide y recuerda lo último que dijo, para que nunca quede una zona invisible que se los coma.
 let recibeClics = false
 let pulsando = false
+let ultimoMovimiento = 0
 
 function recibirClics(si) {
   // con el botón apretado no se suelta la ventana: Windows creería que sigue pulsado
@@ -175,12 +176,19 @@ const soltar = () => {
   if (!pulsando) return
   pulsando = false
   recibirClics(raton)
+  if (!cerca && !escribiendo && !['reposo', 'camara'].includes(estado)) salida = setTimeout(() => poner('reposo'), 450)
 }
-window.addEventListener('pointerdown', () => pulsando = true, true)
+window.addEventListener('pointerdown', () => {
+  pulsando = true
+  ultimoMovimiento = Date.now()
+}, true)
+window.addEventListener('pointermove', () => ultimoMovimiento = Date.now(), true)
 ;['pointerup', 'pointercancel', 'dragend', 'drop', 'blur'].forEach(tipo => window.addEventListener(tipo, () => setTimeout(soltar), true))
 
 function comprobarRaton(x, y) {
   ultimoRaton = [x, y]
+  // el ratón se mueve pero aquí no llega: el botón se soltó en otro sitio
+  if (pulsando && Date.now() - ultimoMovimiento > 400) soltar()
   if (recogida()) return mirarBorde(x, y)
   const caja = isla.getBoundingClientRect()
   const circulo = isla.classList.contains('modo-circulo')
@@ -203,7 +211,7 @@ function comprobarRaton(x, y) {
   if (atento) {
     if (enReposo && estira) espera = setTimeout(() => cerca && estado === 'reposo' && poner('hover'), 300)
     else if (estado === 'aviso') poner('hover')
-  } else if (estado !== 'camara' && !escribiendo) {
+  } else if (estado !== 'camara' && !escribiendo && !pulsando) {
     salida = setTimeout(() => poner('reposo'), 450)
   }
 }
@@ -230,6 +238,8 @@ todos('.cabecera .hora').forEach(el => el.addEventListener('click', () => poner(
 sistema.alCursor(comprobarRaton)
 
 isla.addEventListener('click', () => {
+  // soltar fuera algo que se arrastraba no es pulsar la isla
+  if (!raton) return
   if (estado === 'notif' && accionNotif) {
     accionNotif()
     return poner('reposo')

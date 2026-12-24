@@ -157,7 +157,10 @@ app.whenReady().then(async () => {
       await abrir('calendario')
       await clic('#cal-nota')
       await espera(500)
-      await cerrar()
+      await ir(FUERA)
+      await orden('baja')
+      await orden('sube')
+      await espera(300)
     },
     'sacar un archivo de la bandeja': async () => {
       await j(`guardarBandeja([${JSON.stringify(archivo)}])`)
