@@ -34,6 +34,10 @@ La pantalla de red tiene dos pestañas. En "Dispositivos" ves todo lo conectado 
 Calendario:
 Puedes poner notas a cualquier día. Con el botón del reloj de arena marcas un día como cuenta atrás (por ejemplo un examen) y la isla te enseña abajo los días que faltan.
 
+NOVEDADES DE LA VERSIÓN 1.5.1
+
+Arreglado: después de ver la presentación o de esconderse por un juego, la isla dejaba de responder a los clics hasta reiniciarla. Las barras de la música van fluidas y la isla reacciona antes al ratón.
+
 NOVEDADES DE LA VERSIÓN 1.5
 
 Presentación:

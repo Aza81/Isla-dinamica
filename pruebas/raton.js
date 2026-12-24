@@ -149,6 +149,12 @@ app.whenReady().then(async () => {
       await abrir('panel')
       await arrastra('#volumen', FUERA)
     },
+    'arrastrar desde una flecha hacia abajo': async () => {
+      await abrir('panel')
+      await arrastra('.nav [data-ir="1"]', FUERA)
+      const y = await j("scrollY + document.body.scrollTop + document.querySelector('.interior').scrollTop")
+      if (y) errores.push('la isla se desplaza por dentro ' + y)
+    },
     'apretar en un texto y soltar fuera': async () => {
       await abrir('musica')
       await arrastra('.v-musica .titulo', FUERA)

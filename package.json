@@ -1,6 +1,6 @@
 {
   "name": "isla",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "description": "Dynamic Island para Windows",
   "author": "Aza81",
@@ -13,6 +13,7 @@
     "prueba:arranque": "electron pruebas/arranque.js",
     "prueba:novedades": "electron pruebas/novedades.js",
     "prueba:bienvenida": "electron pruebas/bienvenida.js",
+    "prueba:raton": "electron pruebas/raton.js",
     "prueba:instalador": "powershell -NoProfile -ExecutionPolicy Bypass -File pruebas/instalador.ps1",
     "prueba:consumo": "electron pruebas/rendimiento.js"
   },
