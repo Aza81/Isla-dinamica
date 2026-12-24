@@ -227,6 +227,13 @@
         <label class="regleta"><span>Tamaño</span><input type="range" id="tamano" min="80" max="140" step="5"><em id="tamano-txt"></em></label>
         <label class="regleta"><span>Transparencia</span><input type="range" id="transparencia" min="0" max="60" step="5"><em id="transparencia-txt"></em></label>
       </div>
+      <small class="aj-seccion">Con una ventana encima</small>
+      <div class="red-tabs">
+        <button data-ventana="aparta">Se recoge</button>
+        <button data-ventana="esconde">Se esconde</button>
+        <button data-ventana="quieta">Se queda</button>
+      </div>
+      <small class="aj-ventana" id="aj-ventana"></small>
       <div class="tarjeta opciones">
         <label class="opcion"><span>Brillo de color con la música</span><input type="checkbox" data-ajuste="aura"><i class="interruptor"></i></label>
         <label class="opcion"><span>Fondo con la carátula</span><input type="checkbox" data-ajuste="ambiente"><i class="interruptor"></i></label>
@@ -234,7 +241,6 @@
         <label class="opcion"><span>Letra también con la isla cerrada</span><input type="checkbox" data-ajuste="letraReposo"><i class="interruptor"></i></label>
         <label class="opcion"><span>Borde de color en la isla</span><input type="checkbox" data-ajuste="borde"><i class="interruptor"></i></label>
         <label class="opcion"><span>Modo juego<small class="nota-gris">Se esconde y casi se para con algo a pantalla completa</small></span><input type="checkbox" data-ajuste="juego"><i class="interruptor"></i></label>
-        <label class="opcion"><span>Solo en el escritorio<small class="nota-gris">Se oculta si una ventana la tapa</small></span><input type="checkbox" data-ajuste="soloEscritorio"><i class="interruptor"></i></label>
         <label class="opcion"><span>Notificaciones de Windows<small id="notis-nota"></small></span><input type="checkbox" data-ajuste="notis"><i class="interruptor"></i></label>
         <label class="opcion"><span>Ocultar los avisos de Windows<small class="nota-gris">Solo mientras la isla se ve; si está tapada, salen los de Windows</small></span><input type="checkbox" data-ajuste="ocultarWindows"><i class="interruptor"></i></label>
         <label class="opcion"><span>Sin avisos si hay una ventana encima<small class="nota-gris">Si una ventana tapa la isla, avisa Windows</small></span><input type="checkbox" data-ajuste="notisTapada"><i class="interruptor"></i></label>

@@ -3226,3 +3226,25 @@ button.opcion em { font-style: normal; font-size: 12px; font-weight: 600; color:
 #isla.modo-iphone .notif-ico.con-foto { position: relative; border-radius: 50%; }
 .notif-ico.con-foto img { position: absolute; right: -4px; bottom: -3px; width: 20px; height: 20px; border-radius: 6px; box-shadow: 0 0 0 2px #000; }
 .notif-ico.con-foto img.logo { padding: 3px; }
+
+/* ============ Recogida, con una ventana debajo ============ */
+
+#isla.recogida {
+  top: 0 !important;
+  width: 72px !important;
+  height: 4px !important;
+  border-radius: 0 0 4px 4px !important;
+  box-shadow: none !important;
+}
+
+#isla.recogida .interior { background: rgba(142, 142, 147, .75); box-shadow: none; }
+#isla.recogida.con-voz .interior { background: #30d158; }
+#isla.recogida.con-crono .interior { background: #ff9f0a; }
+#isla.recogida .interior > *,
+#isla.recogida .aura,
+#isla.recogida .punto-uso { opacity: 0 !important; }
+#isla.recogida .interior::after,
+#isla.recogida::before,
+#isla.recogida::after { display: none; }
+
+.aj-ventana { padding: 0 6px 4px; font-size: 11px; line-height: 15px; color: #8e8e93; }

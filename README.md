@@ -27,6 +27,7 @@ En la página que se abre, pulsa `Instalar-Isla` (el archivo `.exe`). Es gratis 
 - **Avisos:** notificaciones de Windows, batería y no molestar.
 - **PC:** procesador, memoria, disco, red, puertos y dispositivos de tu wifi.
 - **Bandeja:** suelta archivos en la isla y arrástralos luego a donde quieras.
+- **No estorba:** con una ventana debajo se recoge en una línea fina y deja libres las pestañas.
 - **Modo juego:** se esconde y casi se para con algo a pantalla completa.
 - **Y además:** el tiempo, portapapeles, cámara, volumen con la rueda y punto de micrófono y cámara en uso.
 

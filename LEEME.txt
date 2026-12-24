@@ -34,6 +34,11 @@ La pantalla de red tiene dos pestañas. En "Dispositivos" ves todo lo conectado 
 Calendario:
 Puedes poner notas a cualquier día. Con el botón del reloj de arena marcas un día como cuenta atrás (por ejemplo un examen) y la isla te enseña abajo los días que faltan.
 
+NOVEDADES DE LA VERSIÓN 1.4
+
+Ya no estorba:
+Con una ventana encima, la isla se recoge en una línea fina y no tapa las pestañas del navegador. Lo tienes explicado más abajo, en "Con una ventana encima".
+
 NOVEDADES DE LA VERSIÓN 1.3.1
 
 Copiar respuestas de la IA:
@@ -103,8 +108,9 @@ En Ajustes > Forma en reposo hay un tercer estilo (rediseñado para parecerse a 
 Notificaciones de Windows:
 Salen en la isla unos segundos, con la app, el título y el texto. Con un clic se cierran. Si Windows no deja leerlas, actívalo en Configuración > Privacidad y seguridad > Notificaciones. Se pueden apagar en Ajustes.
 
-Solo en el escritorio:
-En Ajustes, "Solo en el escritorio": la isla se oculta mientras una ventana la tapa (por ejemplo una maximizada) y vuelve sola cuando deja de taparla. La isla ya solo sale en la pantalla principal.
+Con una ventana encima:
+Si una ventana ocupa el sitio de la isla (por ejemplo el navegador maximizado), la isla se recoge en una línea fina en el borde de arriba y deja pasar los clics, así no tapa las pestañas. Para bajarla, deja el ratón un momento en el borde de arriba, en el centro de la pantalla. Al quitarlo se recoge otra vez.
+En Ajustes > Con una ventana encima puedes elegir que se esconda del todo o que se quede siempre a la vista. La isla solo sale en la pantalla principal.
 
 Iconos en las notificaciones:
 Las notificaciones de la isla enseñan el icono de la app que las envía. Si Windows no da el icono, sale la letra de siempre.

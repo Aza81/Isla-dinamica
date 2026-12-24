@@ -47,6 +47,7 @@ contextBridge.exposeInMainWorld('sistema', {
   notificaciones: () => ipcRenderer.invoke('notificaciones'),
   islaTapada: () => ipcRenderer.invoke('islaTapada'),
   esconder: opciones => ipcRenderer.send('esconder', opciones),
+  alApartar: funcion => ipcRenderer.on('apartar', (e, si) => funcion(si)),
   alCambiarVisible: funcion => ipcRenderer.on('visible', (e, visible) => funcion(visible)),
   rutaDe: archivo => webUtils.getPathForFile(archivo),
   archivos: rutas => ipcRenderer.invoke('archivos', rutas),

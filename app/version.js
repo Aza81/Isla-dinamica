@@ -34,7 +34,7 @@ document.getElementById('aj-version').addEventListener('click', () => sistema.ac
 
 sistema.versionEstrenada().then(v => v && setTimeout(() => encolarAviso('notif', () => pintarNotif({
   titulo: `Isla ${v.replace(/\.0$/, '')}`,
-  texto: 'Copia las respuestas de Claude y ChatGPT',
+  texto: 'Ya no tapa las pestañas: se recoge sola',
   dibujo: 'subir',
   color: '#30d158'
 }), 7000), 2500))

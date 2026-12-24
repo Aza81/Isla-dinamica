@@ -574,8 +574,17 @@ ipcMain.handle('notificaciones', async () => {
 })
 
 // ---- cuándo se esconde la isla ----
-// "Solo en el escritorio": si una ventana la tapa. "Modo juego": si hay algo a pantalla completa.
-const esconder = { tapada: false, completa: false }
+// Con una ventana encima se esconde (tapada) o se recoge en una línea (aparta), según Ajustes.
+// "Modo juego": si hay algo a pantalla completa.
+const esconder = { tapada: false, aparta: false, completa: false }
+let apartada = false
+let vecesLibre = 0
+
+function apartar(si) {
+  if (apartada === si) return
+  apartada = si
+  alaIsla('apartar', si)
+}
 let ocultaPorVentana = false
 let asomadaHasta = 0
 let ultimaMirada = null
@@ -602,13 +611,16 @@ function mostrarVentana(mostrar) {
 async function vigilar() {
   if (saliendo) return
   try {
-    if ((esconder.tapada || esconder.completa) && mostrandoIsla) {
+    if ((esconder.tapada || esconder.aparta || esconder.completa) && mostrandoIsla) {
       const v = await mirarVentanas()
       if (v) {
         // dos veces seguidas, para que un cambio de ventana no la haga parpadear
         vecesCompleta = v.completa ? vecesCompleta + 1 : 0
         const debe = Date.now() >= asomadaHasta && ((esconder.tapada && v.tapa) || (esconder.completa && vecesCompleta > 1))
         ocultaPorVentana = debe
+        // se aparta enseguida, pero para volver espera a que su sitio siga libre
+        vecesLibre = v.tapa ? 0 : vecesLibre + 1
+        if (!esconder.aparta || v.tapa || vecesLibre > 1) apartar(esconder.aparta && v.tapa)
         mostrarVentana(mostrandoIsla && !debe)
       }
     } else if (ocultaPorVentana) {
@@ -616,12 +628,14 @@ async function vigilar() {
       mostrarVentana(mostrandoIsla)
     }
   } finally {
-    setTimeout(vigilar, esconder.tapada ? 600 : 1500)
+    setTimeout(vigilar, esconder.tapada || esconder.aparta ? 600 : 1500)
   }
 }
 
 ipcMain.on('esconder', (e, opciones) => {
   esconder.tapada = Boolean(opciones && opciones.tapada)
+  esconder.aparta = Boolean(opciones && opciones.aparta)
+  if (!esconder.aparta) apartar(false)
   esconder.completa = Boolean(opciones && opciones.completa)
 })
 

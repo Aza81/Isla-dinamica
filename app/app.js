@@ -87,12 +87,51 @@ let primeraVez = true
 let numeroPortada = -1
 let portadaActual = null
 
+// ---- recogida: con una ventana debajo queda en una línea y deja pasar los clics ----
+let hayVentana = false
+let bajada = false
+let bajarTimer = null
+const recogida = () => isla.classList.contains('recogida')
+
+function revisarRecogida() {
+  const si = hayVentana && !bajada && estado === 'reposo'
+  if (si === recogida()) return
+  isla.classList.toggle('recogida', si)
+  clearTimeout(bajarTimer)
+  bajarTimer = null
+  if (si) {
+    cerca = raton = false
+    sistema.raton(false)
+  }
+  moverBarras()
+  if (typeof seguirLetra === 'function') seguirLetra()
+}
+
+// hay que parar un momento en el borde: así no baja al ir hacia una pestaña
+function mirarBorde(x, y) {
+  const mitad = 70 * (isla.currentCSSZoom || 1)
+  if (y > 3 || Math.abs(x - innerWidth / 2) > mitad) {
+    clearTimeout(bajarTimer)
+    bajarTimer = null
+  } else if (!bajarTimer) {
+    bajarTimer = setTimeout(() => {
+      bajarTimer = null
+      bajada = true
+      poner('hover')
+      comprobarRaton(...ultimoRaton)
+      if (!cerca) salida = setTimeout(() => poner('reposo'), 450)
+    }, 350)
+  }
+}
+
 function poner(nuevo) {
   if (nuevo === estado) return
   if (escribiendo && document.activeElement) document.activeElement.blur()
   if (estado === 'camara') apagarCamara()
   estado = nuevo
   isla.dataset.estado = nuevo
+  if (nuevo === 'reposo') bajada = false
+  revisarRecogida()
   if (nuevo === 'camara') {
     sistema.camaraIsla()
     setTimeout(encenderCamara, 150)
@@ -121,6 +160,7 @@ let ultimoRaton = null
 
 function comprobarRaton(x, y) {
   ultimoRaton = [x, y]
+  if (recogida()) return mirarBorde(x, y)
   const caja = isla.getBoundingClientRect()
   const circulo = isla.classList.contains('modo-circulo')
   const flotante = isla.classList.contains('modo-iphone')
@@ -233,7 +273,7 @@ let barrasTimer = null
 let pasoBarras = 0
 
 function moverBarras() {
-  const anda = visible && musica.activo && musica.reproduciendo && ['reposo', 'aviso', 'musica'].includes(estado)
+  const anda = visible && !recogida() && musica.activo && musica.reproduciendo && ['reposo', 'aviso', 'musica'].includes(estado)
   if (!anda) {
     clearInterval(barrasTimer)
     barrasTimer = null
@@ -248,6 +288,11 @@ function moverBarras() {
     })
   }, 125)
 }
+
+sistema.alApartar(si => {
+  hayVentana = si
+  revisarRecogida()
+})
 
 sistema.alCambiarVisible(ahora => {
   visible = ahora
@@ -410,7 +455,7 @@ async function actualizarMusica() {
   pintarMusica()
   pintarApp()
   if (typeof seguirLetra === 'function') seguirLetra()
-  if (nueva && !primeraVez && datos.reproduciendo && estado === 'reposo') mostrarAviso()
+  if (nueva && !primeraVez && datos.reproduciendo && estado === 'reposo' && !recogida()) mostrarAviso()
   primeraVez = false
 }
 

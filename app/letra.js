@@ -6,7 +6,7 @@ let letraDe = ''
 let lineaActual = -2
 let letraTimer = null
 
-const quiereLetra = () => ajustes.letra && visible && musica.activo && (estado === 'musica' || (ajustes.letraReposo && ajustes.forma !== 'circulo'))
+const quiereLetra = () => ajustes.letra && visible && !recogida() && musica.activo && (estado === 'musica' || (ajustes.letraReposo && ajustes.forma !== 'circulo'))
 
 async function traerLetra(clave) {
   letraDe = clave

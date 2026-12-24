@@ -127,6 +127,9 @@ app.whenReady().then(async () => {
       fs.writeFileSync(path.join(process.env.CAPTURAS, nombre + '.png'), (await v.webContents.capturePage()).toPNG())
     }
 
+    // que una ventana que haya abierta no cambie las demás pruebas
+    await j("ajustes.ventana = 'quieta'; guardarAjustes()")
+
     // ---- letra ----
     suena = Date.now()
     await j("poner('musica')")
@@ -204,6 +207,46 @@ app.whenReady().then(async () => {
     falla(await hasta('!voz.conectado && voz.vinculado'), 'aguanta que se cierre Discord')
     await j('sistema.discordOlvidar()')
     falla(await hasta("!voz.vinculado && !orden.includes('discord')"), 'se puede desconectar')
+
+    // ---- recogida con una ventana debajo ----
+    await j("isla.dataset.estado !== 'reposo' && poner('reposo')")
+    let atraviesa = null
+    const original = v.setIgnoreMouseEvents.bind(v)
+    v.setIgnoreMouseEvents = si => {
+      atraviesa = si
+      original(si)
+    }
+    await foto('suelta')
+    v.webContents.send('apartar', true)
+    await espera(800)
+    falla(await j('recogida() && isla.getBoundingClientRect().height') === 4, 'se recoge en una línea')
+    await foto('recogida')
+    falla(atraviesa === true, 'y deja pasar los clics')
+    await j('comprobarRaton(280, 15)')
+    await espera(600)
+    falla(await j('recogida()'), 'pasar por encima de una pestaña no la baja')
+    await j('comprobarRaton(280, 0); setTimeout(() => comprobarRaton(280, 20), 120)')
+    await espera(700)
+    falla(await j('recogida()'), 'rozar el borde tampoco')
+    await j('comprobarRaton(280, 0)')
+    falla(await hasta("!recogida() && estado === 'hover' && raton", 1500), 'parar en el borde la baja')
+    await j('isla.click()')
+    falla(await j("estado === 'panel'"), 'y se puede usar')
+    await j('comprobarRaton(280, 480)')
+    falla(await hasta("recogida() && estado === 'reposo'", 2000), 'al quitar el ratón se recoge')
+    await j("encolarAviso('notif', () => pintarNotif({ titulo: 'Prueba', texto: 'x', dibujo: 'crono', color: '#f00' }), 1200)")
+    falla(await hasta("estado === 'notif' && !recogida()", 15000), 'baja para dar un aviso')
+    falla(await hasta('recogida()', 4000), 'y vuelve a recogerse')
+    v.webContents.send('apartar', false)
+    falla(await hasta('!recogida()'), 'en el escritorio está como siempre')
+    if (process.platform === 'win32') {
+      await j("ajustes.ventana = 'aparta'; guardarAjustes()")
+      const w = require('child_process').spawn('powershell.exe', ['-NoProfile', '-Command', "Add-Type -AssemblyName System.Windows.Forms; $f = New-Object System.Windows.Forms.Form; $f.Text = 'Navegador'; $f.WindowState = 'Maximized'; [System.Windows.Forms.Application]::Run($f)"], { windowsHide: false })
+      falla(await hasta('recogida()', 20000), 'una ventana maximizada de verdad la recoge')
+      w.kill()
+      falla(await hasta('!recogida()', 8000), 'y al cerrarla vuelve')
+      await j("ajustes.ventana = 'quieta'; guardarAjustes()")
+    }
 
     // ---- respuestas de la IA ----
     const { clipboard } = require('electron')

@@ -6,9 +6,16 @@ const FORMAS = ['pildora', 'circulo', 'iphone']
 const EMOJIS = ['😎', '😴', '🔥', '🎧', '☕', '🌙', '✨', '😊']
 const TEMAS = { azul: '#0a84ff', verde: '#30d158', naranja: '#ff9f0a', rojo: '#ff453a', rosa: '#ff375f', morado: '#bf5af2', cielo: '#64d2ff', blanco: '#f2f2f7' }
 const FONDOS = { negro: '0, 0, 0', grafito: '30, 30, 33', noche: '9, 18, 44', bosque: '6, 34, 26', ciruela: '36, 12, 44', vino: '48, 10, 20' }
-const ajustes = { letra: true, letraReposo: false, tono: 210, fondo: 'negro', tamano: 100, transparencia: 0, forma: guardado.circulo ? 'circulo' : 'pildora', aura: true, ambiente: true, dibujo: 'reloj', emoji: '😎', tema: 'azul', borde: false, notis: true, bateria: true, portapapeles: true, iaCopia: guardado.claudeCopia === true, notisTapada: true, soloEscritorio: false, ocultarWindows: true, recordatorios: true, privacidad: true, juego: true, ...guardado }
+const ajustes = { letra: true, letraReposo: false, tono: 210, fondo: 'negro', tamano: 100, transparencia: 0, forma: guardado.circulo ? 'circulo' : 'pildora', aura: true, ambiente: true, dibujo: 'reloj', emoji: '😎', tema: 'azul', borde: false, notis: true, bateria: true, portapapeles: true, iaCopia: guardado.claudeCopia === true, notisTapada: true, ventana: guardado.soloEscritorio ? 'esconde' : 'aparta', ocultarWindows: true, recordatorios: true, privacidad: true, juego: true, ...guardado }
 delete ajustes.circulo
 delete ajustes.claudeCopia
+delete ajustes.soloEscritorio
+const VENTANA = {
+  aparta: 'Deja solo una línea. Para bajarla, deja el ratón en el borde de arriba',
+  esconde: 'Desaparece y vuelve al quedar libre su sitio',
+  quieta: 'Siempre a la vista, por delante de todo'
+}
+if (!VENTANA[ajustes.ventana]) ajustes.ventana = 'aparta'
 if (!FORMAS.includes(ajustes.forma)) ajustes.forma = 'pildora'
 if (ajustes.emoji !== '' && !EMOJIS.includes(ajustes.emoji)) ajustes.emoji = EMOJIS[0]
 if (ajustes.tema !== 'propio' && !TEMAS[ajustes.tema]) ajustes.tema = 'azul'
@@ -149,7 +156,9 @@ function aplicarAjustes() {
     clipAplicado = ajustes.portapapeles
     sistema.portapapelesActivo(ajustes.portapapeles)
   }
-  sistema.esconder({ tapada: ajustes.soloEscritorio, completa: ajustes.juego })
+  sistema.esconder({ tapada: ajustes.ventana === 'esconde', aparta: ajustes.ventana === 'aparta', completa: ajustes.juego })
+  todos('[data-ventana]').forEach(boton => boton.classList.toggle('activa', boton.dataset.ventana === ajustes.ventana))
+  document.getElementById('aj-ventana').textContent = VENTANA[ajustes.ventana]
   isla.classList.toggle('sin-aura', !ajustes.aura)
   isla.classList.toggle('sin-ambiente', !ajustes.ambiente)
   todos('[data-forma]').forEach(boton => boton.classList.toggle('elegida', boton.dataset.forma === ajustes.forma))
@@ -170,6 +179,11 @@ function guardarAjustes() {
 
 todos('[data-forma]').forEach(boton => boton.addEventListener('click', () => {
   ajustes.forma = boton.dataset.forma
+  guardarAjustes()
+}))
+
+todos('[data-ventana]').forEach(boton => boton.addEventListener('click', () => {
+  ajustes.ventana = boton.dataset.ventana
   guardarAjustes()
 }))
 
