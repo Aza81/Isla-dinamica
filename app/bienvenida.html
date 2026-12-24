@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Isla</title>
+<link rel="stylesheet" href="bienvenida.css">
+</head>
+<body>
+<main id="panel" class="pildora" data-paso="0">
+  <span id="saludo">Hola</span>
+  <div class="todo">
+
+    <section class="escena" aria-hidden="true">
+      <div class="fondo"><i></i><i></i><i></i></div>
+      <div class="ventana">
+        <div class="pestanas"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="pagina"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="demo" id="demo">
+        <div class="cara c-reposo"><b class="d-hora"></b></div>
+        <div class="cara c-hover"><span>24 dic</span><b class="d-hora"></b><span>80 %</span></div>
+        <div class="cara c-musica"><i class="disco"></i><b class="d-hora"></b><span class="ondas"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="cara c-letra"><i class="disco"></i><b id="d-frase"></b><span class="ondas"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="cara c-aviso"><i class="d-foto" id="d-foto"></i><p><b id="d-titulo"></b><small id="d-texto"></small></p></div>
+        <div class="cara c-bateria"><i class="pila"><i></i></i><p><b>Cargando</b><small>Completa en 48 min</small></p><em>80 %</em></div>
+        <div class="cara c-tiempo"><i class="anillo"></i><p><b>Temporizador</b><small>En marcha</small></p><em id="d-cuenta">4:59</em></div>
+        <u class="d-punto"></u>
+      </div>
+      <svg class="cursor" viewBox="0 0 24 24"><path d="M5 2.500v17l4.400-4.200 2.700 6.200 2.900-1.300-2.700-6h6.200z"/></svg>
+    </section>
+
+    <section class="texto" id="texto" aria-live="polite"></section>
+
+    <footer>
+      <div class="puntos" id="puntos" aria-hidden="true"></div>
+      <button class="suave" id="atras">Atrás</button>
+      <button class="suave" id="saltar">Saltar</button>
+      <button class="boton" id="sigue">Empezar</button>
+    </footer>
+  </div>
+</main>
+<script src="temas.js"></script>
+<script src="bienvenida.js"></script>
+</body>
+</html>

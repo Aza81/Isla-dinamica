@@ -18,6 +18,7 @@ En la página que se abre, pulsa `Instalar-Isla` (el archivo `.exe`). Es gratis 
 
 ## Qué hace
 
+- **Presentación al instalar:** se deja a tu gusto viendo cada cambio en una isla de muestra.
 - **Tres formas:** píldora, círculo y estilo iPhone.
 - **Música:** carátula, controles y letra sincronizada de lo que suene en Windows.
 - **Discord:** quién habla, quién te llama, y silenciarte o salir desde la isla.
@@ -48,6 +49,7 @@ npm start
 npm run prueba:ayudante
 npm run prueba:arranque
 npm run prueba:novedades
+npm run prueba:bienvenida
 npm run prueba:consumo
 npm run instalador
 ```
@@ -62,6 +64,7 @@ npm run instalador
 | `app/discord.js`, `voz.js` | Conexión local con Discord y su pantalla |
 | `app/letras.js`, `letra.js` | Buscar la letra y seguirla |
 | `app/actualizar.js`, `version.js` | Actualizaciones |
+| `app/bienvenida.*`, `temas.js` | Presentación y colores |
 | `app/extras.js` | No molestar, recordatorios y punto de micrófono y cámara |
 
 Cada subida se prueba en Windows con GitHub Actions, que también compara el consumo con la 1.2, instala Isla, la actualiza y la desinstala. Cuando en `main` cambia la versión de `app/package.json`, se publica sola con las notas de `notas/`.

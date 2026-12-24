@@ -34,7 +34,7 @@ document.getElementById('aj-version').addEventListener('click', () => sistema.ac
 
 sistema.versionEstrenada().then(v => v && setTimeout(() => encolarAviso('notif', () => pintarNotif({
   titulo: `Isla ${v.replace(/\.0$/, '')}`,
-  texto: 'Ya no tapa las pestañas: se recoge sola',
+  texto: 'Con presentación nueva. Está en Ajustes',
   dibujo: 'subir',
   color: '#30d158'
 }), 7000), 2500))

@@ -29,6 +29,15 @@ Write-Host "Instalador de la ${vieja}: $([math]::Round($instalador.Length / 1MB)
 Start-Process $instalador.FullName '/S' -Wait
 Esperar "instala la $vieja" 60 { (Test-Path $exe) -and (Version) -eq $vieja }
 
+# recien instalada, sin nada guardado: sale la presentacion
+Start-Process $exe
+Esperar 'la primera vez sale la presentacion' 40 { (Test-Path "$datos\config.json") -and (Get-Content "$datos\config.json" -Raw | ConvertFrom-Json).bienvenida -eq 'pendiente' }
+Start-Sleep 6
+if (-not (Abierta)) { throw 'MAL   se cierra durante la presentacion' }
+Get-Process Isla | Where-Object Path -eq $exe | Stop-Process -Force
+Start-Sleep 2
+Remove-Item $datos -Recurse -Force
+
 New-Item $datos -ItemType Directory -Force | Out-Null
 '{"accesoCreado":"C:\\vieja\\Isla.exe","escala":1.1}' | Set-Content "$datos\config.json" -Encoding ascii
 "provider: generic`nurl: http://127.0.0.1:8123`nupdaterCacheDirName: isla-updater" | Set-Content "$carpeta\resources\app-update.yml" -Encoding ascii
@@ -46,6 +55,7 @@ try {
   Start-Sleep 3
   Start-Process $exe
   Esperar 'la nueva se abre' 40 { Abierta }
+  Esperar 'a quien ya la tenia no le sale la presentacion' 5 { -not (Get-Content "$datos\config.json" -Raw | ConvertFrom-Json).bienvenida }
   Esperar 'conserva los ajustes' 30 { $c = Get-Content "$datos\config.json" -Raw | ConvertFrom-Json; $c.escala -and $c.version -eq $nueva }
   Start-Sleep 5
   if (-not (Abierta)) { throw 'MAL   la nueva se cierra sola' }

@@ -1,7 +1,7 @@
 ISLA - Dynamic Island para Windows
 
 Cómo se instala:
-1. Abre Instalar-Isla. Se instala sola y se abre, sin preguntar nada.
+1. Abre Instalar-Isla. Se instala sola y se abre con una presentación para dejarla a tu gusto.
 2. Si sale el aviso azul de Windows ("Windows protegió su PC"), dale a "Más información" y luego a "Ejecutar de todas formas". Sale porque el programa no está firmado, nada más.
 
 Desde ahí se actualiza sola: baja la versión nueva mientras la usas y la pone al cerrarla. Si no quieres, apágalo en Ajustes > Actualizar sola.
@@ -33,6 +33,11 @@ La pantalla de red tiene dos pestañas. En "Dispositivos" ves todo lo conectado 
 
 Calendario:
 Puedes poner notas a cualquier día. Con el botón del reloj de arena marcas un día como cuenta atrás (por ejemplo un examen) y la isla te enseña abajo los días que faltan.
+
+NOVEDADES DE LA VERSIÓN 1.5
+
+Presentación:
+Al instalar Isla, la propia isla crece y te deja elegir la forma, los colores, el tamaño, qué quieres que haga y cómo se aparta, viéndolo todo en una isla de muestra. Para volver a verla: Ajustes > Ver la presentación, o el icono de la bandeja.
 
 NOVEDADES DE LA VERSIÓN 1.4
 

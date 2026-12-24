@@ -4,8 +4,6 @@ try {
 } catch {}
 const FORMAS = ['pildora', 'circulo', 'iphone']
 const EMOJIS = ['😎', '😴', '🔥', '🎧', '☕', '🌙', '✨', '😊']
-const TEMAS = { azul: '#0a84ff', verde: '#30d158', naranja: '#ff9f0a', rojo: '#ff453a', rosa: '#ff375f', morado: '#bf5af2', cielo: '#64d2ff', blanco: '#f2f2f7' }
-const FONDOS = { negro: '0, 0, 0', grafito: '30, 30, 33', noche: '9, 18, 44', bosque: '6, 34, 26', ciruela: '36, 12, 44', vino: '48, 10, 20' }
 const ajustes = { letra: true, letraReposo: false, tono: 210, fondo: 'negro', tamano: 100, transparencia: 0, forma: guardado.circulo ? 'circulo' : 'pildora', aura: true, ambiente: true, dibujo: 'reloj', emoji: '😎', tema: 'azul', borde: false, notis: true, bateria: true, portapapeles: true, iaCopia: guardado.claudeCopia === true, notisTapada: true, ventana: guardado.soloEscritorio ? 'esconde' : 'aparta', ocultarWindows: true, recordatorios: true, privacidad: true, juego: true, ...guardado }
 delete ajustes.circulo
 delete ajustes.claudeCopia
@@ -42,14 +40,6 @@ Object.entries(TEMAS).forEach(([nombre, color]) => {
   listaColores.append(boton)
 })
 
-// tu color: se elige el tono y el brillo se mantiene para que siempre se lea
-function tonoAHex(tono) {
-  const canal = n => {
-    const k = (n + tono / 30) % 12
-    return Math.round(255 * (.6 - .38 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0')
-  }
-  return '#' + canal(0) + canal(8) + canal(4)
-}
 const colorAcento = () => ajustes.tema === 'propio' ? tonoAHex(ajustes.tono) : TEMAS[ajustes.tema]
 
 const botonPropio = document.createElement('button')
@@ -98,10 +88,6 @@ Object.entries(FONDOS).forEach(([nombre, color]) => {
   })
 })
 
-function hexARgb(hex) {
-  const n = parseInt(hex.slice(1), 16)
-  return `${n >> 16}, ${(n >> 8) & 255}, ${n & 255}`
-}
 
 ;[...EMOJIS, ''].forEach(emoji => {
   const boton = document.createElement('button')
@@ -196,6 +182,12 @@ cajaInicio.addEventListener('change', async () => {
   const activo = await sistema.inicio(cajaInicio.checked)
   if (activo !== null) cajaInicio.checked = activo
 })
+
+sistema.alAjustes(nuevos => {
+  Object.assign(ajustes, nuevos)
+  guardarAjustes()
+})
+document.getElementById('aj-presentacion').addEventListener('click', () => sistema.verBienvenida())
 
 isla.addEventListener('contextmenu', evento => {
   evento.preventDefault()

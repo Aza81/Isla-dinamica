@@ -11,7 +11,10 @@ const ANCHO = 560
 const ALTO = 490
 
 // menos memoria: heap de JS limitado, un solo proceso de render y sin proceso de reserva
-const ahorro = leerConfig().ahorro !== false
+// La primera vez se ve la presentación, con la gráfica encendida para que vaya fluida. Al abrirla otra vez, ahorro normal.
+const yaEstaba = Boolean(leerConfig().version || leerConfig().accesoCreado)
+const estrena = (app.isPackaged || process.env.ISLA_BIENVENIDA === '1') && (!yaEstaba || leerConfig().bienvenida === 'pendiente')
+const ahorro = leerConfig().ahorro !== false && !estrena
 app.commandLine.appendSwitch('renderer-process-limit', '1')
 app.commandLine.appendSwitch('disable-background-networking')
 app.commandLine.appendSwitch('disable-component-update')
@@ -155,7 +158,7 @@ function crearVentana() {
   ventana.setAlwaysOnTop(true, 'screen-saver')
   ventana.setIgnoreMouseEvents(true)
   ventana.loadFile('index.html')
-  ventana.once('ready-to-show', () => ventana.showInactive())
+  ventana.once('ready-to-show', () => mostrarVentana(true))
   ventana.webContents.on('will-navigate', e => e.preventDefault())
   ventana.webContents.once('did-finish-load', mirarCursor)
 }
@@ -303,14 +306,73 @@ function menuBandeja() {
       mostrandoIsla = item.checked
       mostrarVentana(item.checked && !ocultaPorVentana)
     } },
-    { label: 'Modo ahorro de memoria (reinicia Isla)', type: 'checkbox', checked: ahorro, click: item => cambiarAhorro(item.checked) },
+    { label: 'Modo ahorro de memoria (reinicia Isla)', type: 'checkbox', checked: leerConfig().ahorro !== false, click: item => cambiarAhorro(item.checked) },
     { label: 'Iniciar con Windows', type: 'checkbox', checked: app.getLoginItemSettings(opcionesInicio()).openAtLogin, click: item => ponerInicio(item.checked) },
     { type: 'separator' },
     { label: `Cámara mini (${NOMBRE_TECLA_MINI})`, click: alternarMini },
     { label: 'Abrir carpeta de fotos', click: abrirFotos },
+    { label: 'Ver la presentación', click: () => presentar() },
     { label: 'Salir', click: () => app.quit() }
   ])
 }
+
+// ---- presentación: nace donde está la isla, crece, y al acabar se queda como la isla ya configurada ----
+const PRESENTACION = { width: 900, height: 660 }
+let presentacion = null
+
+function presentar(primera = false) {
+  if (viva(presentacion)) return presentacion.focus()
+  const { bounds } = screen.getPrimaryDisplay()
+  if (primera) guardarConfig({ bienvenida: 'pendiente' })
+  presentacion = new BrowserWindow({
+    ...PRESENTACION,
+    x: Math.round(bounds.x + (bounds.width - PRESENTACION.width) / 2),
+    y: bounds.y,
+    title: 'Isla',
+    icon: path.join(__dirname, 'icono.ico'),
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    alwaysOnTop: true,
+    hasShadow: false,
+    show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), spellcheck: false }
+  })
+  presentacion.primera = primera
+  presentacion.setAlwaysOnTop(true, 'screen-saver')
+  presentacion.loadFile('bienvenida.html')
+  presentacion.webContents.on('will-navigate', e => e.preventDefault())
+  presentacion.once('ready-to-show', () => {
+    if (!viva(presentacion)) return
+    mostrarVentana(false)
+    presentacion.show()
+  })
+  // también si se cierra con Alt + F4
+  const esta = presentacion
+  presentacion.on('closed', () => {
+    if (presentacion === esta) presentacion = null
+    if (saliendo) return
+    guardarConfig({ bienvenida: 'vista' })
+    mostrarVentana(mostrandoIsla && !ocultaPorVentana)
+  })
+}
+
+ipcMain.handle('bienvenida', () => ({ primera: Boolean(viva(presentacion) && presentacion.primera) }))
+ipcMain.on('verBienvenida', () => presentar())
+ipcMain.on('bienvenidaAjustes', (e, nuevos) => alaIsla('ajustes', nuevos))
+ipcMain.on('bienvenidaFin', () => {
+  if (!viva(presentacion)) return
+  const vieja = presentacion
+  // la isla aparece debajo, en el mismo sitio, y la presentación se va cuando ya está pintada
+  presentacion = null
+  mostrarVentana(mostrandoIsla && !ocultaPorVentana)
+  setTimeout(() => viva(vieja) && vieja.close(), 220)
+})
 
 function carpetaFotos() {
   const carpeta = path.join(app.getPath('pictures'), 'Isla')
@@ -437,7 +499,6 @@ ipcMain.handle('actualizarSolo', (e, activo) => {
   return leerConfig().actualizar !== false
 })
 // solo una vez tras cambiar de versión, y nunca la primera vez que se instala
-const yaEstaba = Boolean(leerConfig().version || leerConfig().accesoCreado)
 ipcMain.handle('versionEstrenada', () => {
   const { version } = leerConfig()
   if (version === app.getVersion()) return ''
@@ -602,6 +663,8 @@ async function mirarVentanas() {
 }
 
 function mostrarVentana(mostrar) {
+  // durante la presentación, la isla de verdad espera
+  if (viva(presentacion)) mostrar = false
   if (!viva(ventana) || ventana.isVisible() === mostrar) return
   if (mostrar) ventana.showInactive()
   else ventana.hide()
@@ -866,6 +929,7 @@ app.whenReady().then(() => {
   setInterval(mirarPortapapeles, 1000)
   arrancarHelper()
   crearVentana()
+  if (estrena) presentar(true)
   vigilar()
   crearBandeja()
   globalShortcut.register(TECLA_MINI, alternarMini)
