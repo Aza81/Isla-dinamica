@@ -34,7 +34,7 @@ document.getElementById('aj-version').addEventListener('click', () => sistema.ac
 
 sistema.versionEstrenada().then(v => v && setTimeout(() => encolarAviso('notif', () => pintarNotif({
   titulo: `Isla ${v.replace(/\.0$/, '')}`,
-  texto: 'El color de la carátula sigue al pasar el ratón',
+  texto: 'El color de la carátula, también en la píldora',
   dibujo: 'subir',
   color: '#30d158'
 }), 7000), 2500))

@@ -147,17 +147,19 @@ app.whenReady().then(async () => {
     falla(!await j("isla.classList.contains('con-letra') || isla.classList.contains('con-letra-reposo')"), 'se puede apagar')
     await j('ajustes.letra = true; ajustes.letraReposo = false; guardarAjustes()')
     falla(pedidos.filter(u => u.includes('lrclib')).length === pedidosLetra, 'no vuelve a pedir una letra que ya tiene')
-    // estilo iPhone: el mismo color en reposo y con el ratón encima
-    const color = "getComputedStyle(document.querySelector('.interior')).backgroundImage"
-    await j("ajustes.forma = 'iphone'; guardarAjustes(); isla.style.setProperty('--tinte', 'rgb(200, 185, 175)'); poner('reposo')")
-    await espera(700)
-    const quieta = await j(color)
-    await foto('iphone-reposo')
-    await j("poner('hover')")
-    await espera(700)
-    falla(quieta.includes('gradient') && await j(color) === quieta, 'en iPhone conserva el color de la carátula al pasar el ratón')
-    await foto('iphone-encima')
-    await j("ajustes.forma = 'pildora'; guardarAjustes(); poner('reposo')")
+    // el mismo color en reposo y con el ratón encima
+    const color = `(e => [getComputedStyle(e('.interior')).backgroundImage, getComputedStyle(e('.ambiente')).opacity, getComputedStyle(isla, '::before').opacity].join())(s => document.querySelector(s))`
+    for (const forma of ['iphone', 'pildora']) {
+      await j(`ajustes.forma = '${forma}'; guardarAjustes(); isla.style.setProperty('--tinte', 'rgb(200, 185, 175)'); poner('reposo')`)
+      await espera(1000)
+      const quieta = await j(color)
+      await foto(forma + '-reposo')
+      await j("poner('hover')")
+      await espera(1000)
+      falla(quieta.includes('gradient') && await j(color) === quieta, `en ${forma} conserva el color de la carátula al pasar el ratón`)
+      await foto(forma + '-encima')
+    }
+    await j("poner('reposo')")
     suena = false
     await espera(2800)
 
