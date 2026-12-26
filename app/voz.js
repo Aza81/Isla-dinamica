@@ -19,13 +19,13 @@ function pintarVoz(nueva) {
   if (!voz.vinculado && sitio >= 0) orden.splice(sitio, 1)
   document.querySelector('[data-v="discord"]').hidden = !voz.vinculado
 
-  document.getElementById('aj-discord-txt').textContent = !voz.vinculado ? 'Quién habla, llamadas y silenciarte desde aquí' : voz.conectado ? 'Conectado' : 'Discord está cerrado'
+  document.getElementById('aj-discord-txt').textContent = !voz.vinculado ? T('Quién habla, llamadas y silenciarte desde aquí') : voz.conectado ? T('Conectado') : T('Discord está cerrado')
   dc.titulo.textContent = enLlamada() ? voz.canal.nombre : 'Discord'
-  dc.sub.textContent = voz.vinculando ? 'Acepta el permiso en la ventana de Discord'
-    : voz.error || (!voz.vinculado ? 'Se hace una sola vez' : !voz.conectado ? 'Discord está cerrado' : enLlamada() ? (voz.gente.length === 1 ? 'Solo estás tú' : `${voz.gente.length} personas`) : 'Conectado')
+  dc.sub.textContent = voz.vinculando ? T('Acepta el permiso en la ventana de Discord')
+    : voz.error || (!voz.vinculado ? T('Se hace una sola vez') : !voz.conectado ? T('Discord está cerrado') : enLlamada() ? (voz.gente.length === 1 ? T('Solo estás tú') : T`${voz.gente.length} personas`) : T('Conectado'))
   dc.sub.classList.toggle('mal', Boolean(voz.error))
   dc.conectar.disabled = voz.vinculando
-  dc.conectar.textContent = voz.vinculando ? 'Esperando…' : 'Conectar'
+  dc.conectar.textContent = voz.vinculando ? T('Esperando…') : T('Conectar')
   if (/Client Secret/.test(voz.error || '')) dc.secreto.hidden = false
   if (!escribiendo && !dc.cliente.value) dc.cliente.value = voz.cliente || ''
 
@@ -36,7 +36,7 @@ function pintarVoz(nueva) {
 
   pintarGente()
   pintarQuienHabla()
-  if (!antes.vinculado && voz.vinculado && voz.conectado) encolarAviso('notif', () => pintarNotif({ titulo: 'Discord conectado', texto: 'Entra en un canal de voz y pruébalo', logo: 'discord', color: '#5865f2' }), 4000)
+  if (!antes.vinculado && voz.vinculado && voz.conectado) encolarAviso('notif', () => pintarNotif({ titulo: T('Discord conectado'), texto: T('Entra en un canal de voz y pruébalo'), logo: 'discord', color: '#5865f2' }), 4000)
 }
 
 let firmaGente = ''
@@ -45,7 +45,7 @@ function pintarGente() {
   if (!enLlamada()) {
     firmaGente = ''
     const p = document.createElement('p')
-    p.textContent = voz.conectado ? 'No estás en ningún canal de voz' : 'Abre Discord y se conecta solo'
+    p.textContent = voz.conectado ? T('No estás en ningún canal de voz') : T('Abre Discord y se conecta solo')
     return dc.gente.replaceChildren(p)
   }
   // si solo cambia quién habla, no se rehace la lista
@@ -59,7 +59,7 @@ function pintarGente() {
       if (caras.has(p.id)) cara.style.backgroundImage = `url("${caras.get(p.id)}")`
       else cara.textContent = (p.nombre || '?').charAt(0).toUpperCase()
       const nombre = document.createElement('b')
-      nombre.textContent = p.yo ? 'Tú' : p.nombre
+      nombre.textContent = p.yo ? T('Tú') : p.nombre
       caja.append(cara, nombre)
       if (p.mute || p.sordo) {
         const marca = document.createElement('i')
@@ -101,8 +101,8 @@ function avisarLlamada(nombre, foto) {
   sistema.asomar(12000)
   encolarAviso('notif', () => pintarNotif({
     app: 'Discord',
-    titulo: nombre || 'Llamada de Discord',
-    texto: 'Te está llamando · pulsa para abrir',
+    titulo: nombre || T('Llamada de Discord'),
+    texto: T('Te está llamando · pulsa para abrir'),
     foto,
     logo: 'discord',
     color: '#5865f2',
@@ -122,8 +122,8 @@ document.getElementById('aj-discord').addEventListener('click', () => poner('dis
 document.getElementById('dc-abrir').addEventListener('click', () => sistema.abrir('discordDev'))
 document.getElementById('dc-copiar').addEventListener('click', e => {
   sistema.copiar('http://127.0.0.1')
-  e.target.textContent = 'Copiado'
-  setTimeout(() => e.target.textContent = 'Copiar', 1500)
+  e.target.textContent = T('Copiado')
+  setTimeout(() => e.target.textContent = T('Copiar'), 1500)
 })
 dc.conectar.addEventListener('click', () => sistema.discordVincular(dc.cliente.value, dc.secreto.value))
 dc.cliente.addEventListener('keydown', e => e.key === 'Enter' && dc.conectar.click())

@@ -9,9 +9,9 @@ delete ajustes.circulo
 delete ajustes.claudeCopia
 delete ajustes.soloEscritorio
 const VENTANA = {
-  aparta: 'Deja solo una línea. Para bajarla, deja el ratón en el borde de arriba',
-  esconde: 'Desaparece y vuelve al quedar libre su sitio',
-  quieta: 'Siempre a la vista, por delante de todo'
+  aparta: T('Deja solo una línea. Para bajarla, deja el ratón en el borde de arriba'),
+  esconde: T('Desaparece y vuelve al quedar libre su sitio'),
+  quieta: T('Siempre a la vista, por delante de todo')
 }
 if (!VENTANA[ajustes.ventana]) ajustes.ventana = 'aparta'
 if (!FORMAS.includes(ajustes.forma)) ajustes.forma = 'pildora'
@@ -31,7 +31,7 @@ Object.entries(TEMAS).forEach(([nombre, color]) => {
   const boton = document.createElement('button')
   boton.className = 'color-op'
   boton.dataset.tema = nombre
-  boton.title = nombre[0].toUpperCase() + nombre.slice(1)
+  boton.title = T(nombre[0].toUpperCase() + nombre.slice(1))
   boton.innerHTML = `<span style="background:${color}"></span>`
   boton.addEventListener('click', () => {
     ajustes.tema = nombre
@@ -45,7 +45,7 @@ const colorAcento = () => ajustes.tema === 'propio' ? tonoAHex(ajustes.tono) : T
 const botonPropio = document.createElement('button')
 botonPropio.className = 'color-op propio'
 botonPropio.dataset.tema = 'propio'
-botonPropio.title = 'Tu color'
+botonPropio.title = T('Tu color')
 botonPropio.innerHTML = '<span></span>'
 botonPropio.addEventListener('click', () => {
   ajustes.tema = 'propio'
@@ -63,7 +63,7 @@ Object.entries(FONDOS).forEach(([nombre, color]) => {
   const boton = document.createElement('button')
   boton.className = 'color-op'
   boton.dataset.fondo = nombre
-  boton.title = nombre[0].toUpperCase() + nombre.slice(1)
+  boton.title = T(nombre[0].toUpperCase() + nombre.slice(1))
   boton.innerHTML = `<span style="background:rgb(${color});box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)"></span>`
   boton.addEventListener('click', () => {
     ajustes.fondo = nombre
@@ -96,7 +96,7 @@ Object.entries(FONDOS).forEach(([nombre, color]) => {
   boton.textContent = emoji || '✕'
   if (!emoji) {
     boton.classList.add('sin')
-    boton.title = 'Sin emoji'
+    boton.title = T('Sin emoji')
   }
   boton.addEventListener('click', () => {
     ajustes.emoji = emoji
@@ -182,6 +182,9 @@ cajaInicio.addEventListener('change', async () => {
   const activo = await sistema.inicio(cajaInicio.checked)
   if (activo !== null) cajaInicio.checked = activo
 })
+
+document.getElementById('aj-idioma-txt').textContent = IDIOMAS[idioma]
+document.getElementById('aj-idioma').addEventListener('click', () => sistema.ponerIdioma(idioma === 'es' ? 'en' : 'es'))
 
 sistema.alAjustes(nuevos => {
   Object.assign(ajustes, nuevos)

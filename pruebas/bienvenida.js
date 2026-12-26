@@ -5,6 +5,7 @@ const path = require('path')
 const { app, BrowserWindow } = require('electron')
 const datos = fs.mkdtempSync(path.join(os.tmpdir(), 'isla-nueva-'))
 app.setPath('userData', datos)
+fs.writeFileSync(path.join(datos, 'config.json'), '{"idioma":"es"}')
 process.env.ISLA_BIENVENIDA = '1'
 const errores = []
 const falla = (bien, que) => {

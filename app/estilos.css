@@ -1218,7 +1218,7 @@ svg {
 .prob {
   position: absolute;
   top: 26px;
-  right: 0;
+  left: calc(50% + 11px);
   font-style: normal;
   font-size: 9px;
   font-weight: 600;

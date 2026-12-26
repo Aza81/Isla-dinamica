@@ -34,6 +34,11 @@ La pantalla de red tiene dos pestañas. En "Dispositivos" ves todo lo conectado 
 Calendario:
 Puedes poner notas a cualquier día. Con el botón del reloj de arena marcas un día como cuenta atrás (por ejemplo un examen) y la isla te enseña abajo los días que faltan.
 
+NOVEDADES DE LA VERSIÓN 1.6
+
+También en inglés:
+Isla sigue el idioma de Windows. Para cambiarlo: Ajustes > Idioma, o el botón de la primera pantalla de la presentación.
+
 NOVEDADES DE LA VERSIÓN 1.5.3
 
 En los estilos iPhone y píldora, con música, la isla conserva el color de la carátula al pasar el ratón.

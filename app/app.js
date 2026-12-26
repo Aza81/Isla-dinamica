@@ -283,8 +283,8 @@ function reloj() {
   const minuto = `${ahora.toDateString()} ${ahora.getHours()}:${ahora.getMinutes()}`
   if (minuto === minutoPintado) return
   minutoPintado = minuto
-  const hora = ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-  const fecha = ahora.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')
+  const hora = ahora.toLocaleTimeString(region(), { hour: '2-digit', minute: '2-digit' })
+  const fecha = ahora.toLocaleDateString(region(), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')
   todos('.hora').forEach(el => el.textContent = hora)
   todos('.fecha').forEach(el => el.textContent = fecha)
 }
@@ -425,7 +425,7 @@ function pintarMusica() {
     ambiente.style.backgroundImage = m.portada ? `url("${m.portada}")` : 'none'
   }
   todos('[data-tecla="play"]').forEach(boton => boton.innerHTML = icono(m.reproduciendo ? 'pausa' : 'play'))
-  document.getElementById('tile-musica').textContent = m.activo ? `${m.titulo}${m.artista ? ' · ' + m.artista : ''}` : 'Nada sonando'
+  document.getElementById('tile-musica').textContent = m.activo ? `${m.titulo}${m.artista ? ' · ' + m.artista : ''}` : T('Nada sonando')
   pintarProgreso()
 }
 
@@ -577,7 +577,7 @@ function pintarMicro(callado) {
   botonMicro.disabled = callado == null
   botonMicro.classList.toggle('callado', Boolean(callado))
   botonMicro.innerHTML = icono(callado ? 'microNo' : 'micro')
-  botonMicro.title = callado == null ? 'No hay micrófono' : callado ? 'Activar el micrófono del PC' : 'Silenciar el micrófono del PC'
+  botonMicro.title = callado == null ? T('No hay micrófono') : callado ? T('Activar el micrófono del PC') : T('Silenciar el micrófono del PC')
 }
 
 botonMicro.addEventListener('click', async () => {
@@ -607,7 +607,7 @@ async function cargarEstado() {
     brillo.value = datos.brillo
     pintarDeslizador(brillo)
   }
-  document.getElementById('wifi-txt').textContent = datos.wifi || 'Desconectado'
+  document.getElementById('wifi-txt').textContent = datos.wifi || T('Desconectado')
   document.getElementById('tile-wifi').classList.toggle('conectado', Boolean(datos.wifi))
 }
 
@@ -657,7 +657,7 @@ async function encenderCamara() {
     if (estado !== 'camara') return apagarCamara()
     video.srcObject = camara
   } catch {
-    avisarCamara('No se ha podido abrir la cámara')
+    avisarCamara(T('No se ha podido abrir la cámara'))
   }
 }
 
@@ -681,7 +681,7 @@ document.getElementById('btn-foto').addEventListener('click', async () => {
   void flash.offsetWidth
   flash.classList.add('disparo')
   await sistema.foto(lienzo.toDataURL('image/jpeg', 0.92))
-  avisarCamara('Guardada en Imágenes › Isla')
+  avisarCamara(T('Guardada en Imágenes › Isla'))
 })
 
 document.getElementById('btn-carpeta').addEventListener('click', () => sistema.carpetaFotos())

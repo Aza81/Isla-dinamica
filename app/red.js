@@ -68,7 +68,7 @@ function filaDispositivo(disp, datos) {
 
   const textos = crear('span', 'texto')
   const marca = typeof fabricante === 'function' ? fabricante(disp.mac) : ''
-  let nombre = disp.nombre || marca || 'Dispositivo sin nombre'
+  let nombre = disp.nombre || marca || T('Dispositivo sin nombre')
   if (tipo === 'router') nombre = disp.nombre ? `Router · ${disp.nombre}` : marca ? `Router · ${marca}` : 'Router'
   const sinNombre = !disp.nombre && !marca && tipo !== 'router'
   textos.append(crear('strong', sinNombre ? 'sin-nombre' : '', nombre))
@@ -76,11 +76,11 @@ function filaDispositivo(disp, datos) {
   textos.append(crear('small', '', `${disp.ip} · ${mac}`))
   principal.append(circulo, textos)
 
-  if (disp.ip === datos.ip) principal.append(crear('em', 'etiqueta tuyo', 'Este PC'))
-  else if (nuevos.has(disp.mac)) principal.append(crear('em', 'etiqueta nuevo', 'Nuevo'))
+  if (disp.ip === datos.ip) principal.append(crear('em', 'etiqueta tuyo', T('Este PC')))
+  else if (nuevos.has(disp.mac)) principal.append(crear('em', 'etiqueta nuevo', T('Nuevo')))
   else if (macPrivada(disp.mac)) principal.append(crear('em', 'etiqueta', 'MAC privada'))
 
-  principal.title = 'Copiar IP'
+  principal.title = T('Copiar IP')
   principal.addEventListener('click', () => {
     sistema.copiar(disp.ip)
     avisarRed(`${disp.ip} copiada`)
@@ -90,11 +90,11 @@ function filaDispositivo(disp, datos) {
   if (disp.ip !== datos.ip && disp.ip !== datos.puerta && datos.puerta) {
     const bloquear = crear('button', 'disp-bloquear')
     bloquear.innerHTML = icono('bloquear')
-    bloquear.title = 'Bloquear en el router'
+    bloquear.title = T('Bloquear en el router')
     bloquear.addEventListener('click', () => {
       if (disp.mac) sistema.copiar(disp.mac.replace(/-/g, ':'))
       sistema.abrirRouter(datos.puerta)
-      avisarRed(disp.mac ? 'MAC copiada · bloquéalo en el router' : 'Abriendo el router...')
+      avisarRed(disp.mac ? T('MAC copiada · bloquéalo en el router') : T('Abriendo el router...'))
     })
     fila.append(bloquear)
   }
@@ -107,14 +107,14 @@ function filaPuerto(p) {
   principal.append(crear('span', 'puerto-num', p.puerto))
   const textos = crear('span', 'texto')
   const falta = p.nombre === '?' || !p.nombre
-  textos.append(crear('strong', falta ? 'sin-nombre' : '', falta ? 'Proceso ' + p.proc : p.nombre))
-  textos.append(crear('small', '', `PID ${p.proc} · ${p.local ? 'solo local' : 'abierto a la red'}`))
+  textos.append(crear('strong', falta ? 'sin-nombre' : '', falta ? T('Proceso ') + p.proc : p.nombre))
+  textos.append(crear('small', '', T`PID ${p.proc} · ${p.local ? T('solo local') : T('abierto a la red')}`))
   principal.append(textos)
-  if (!p.local) principal.append(crear('em', 'etiqueta roja', 'Red'))
-  principal.title = 'Copiar el puerto'
+  if (!p.local) principal.append(crear('em', 'etiqueta roja', T('Red')))
+  principal.title = T('Copiar el puerto')
   principal.addEventListener('click', () => {
     sistema.copiar(p.puerto)
-    avisarRed(`Puerto ${p.puerto} copiado`)
+    avisarRed(T`Puerto ${p.puerto} copiado`)
   })
   fila.append(principal)
 
@@ -122,17 +122,17 @@ function filaPuerto(p) {
     let armado = false
     const cerrar = crear('button', 'disp-bloquear')
     cerrar.innerHTML = icono('cerrar')
-    cerrar.title = 'Cerrar el proceso'
+    cerrar.title = T('Cerrar el proceso')
     cerrar.addEventListener('click', () => {
       if (!armado) {
         armado = true
         cerrar.classList.add('armado')
-        avisarRed(`Pulsa otra vez para cerrar ${falta ? 'el proceso' : p.nombre}`)
+        avisarRed(T`Pulsa otra vez para cerrar ${falta ? T('el proceso') : p.nombre}`)
         setTimeout(() => { armado = false; cerrar.classList.remove('armado') }, 2500)
         return
       }
       sistema.matar(p.proc).then(ok => {
-        avisarRed(ok ? `${falta ? 'Proceso' : p.nombre} cerrado` : 'No se pudo cerrar')
+        avisarRed(ok ? T`${falta ? T('Proceso') : p.nombre} cerrado` : T('No se pudo cerrar'))
         if (ok) cargarPuertos(true)
       })
     })
@@ -145,9 +145,9 @@ function pintarRed(datos) {
   listaRed.replaceChildren()
   document.getElementById('red-cuenta').textContent = ''
   if (!datos || datos.error) {
-    document.getElementById('red-titulo').textContent = 'Red local'
-    document.getElementById('red-sub').textContent = 'No estás conectado a ninguna red'
-    listaRed.append(crear('p', 'red-vacia', 'Conéctate a una red para ver sus dispositivos'))
+    document.getElementById('red-titulo').textContent = T('Red local')
+    document.getElementById('red-sub').textContent = T('No estás conectado a ninguna red')
+    listaRed.append(crear('p', 'red-vacia', T('Conéctate a una red para ver sus dispositivos')))
     return
   }
   const dispositivos = (Array.isArray(datos.dispositivos) ? datos.dispositivos : [datos.dispositivos]).filter(Boolean)
@@ -158,7 +158,7 @@ function pintarRed(datos) {
   dispositivos.forEach(d => d.mac && conocidos.add(d.mac))
   localStorage.setItem('redConocidos', JSON.stringify([...conocidos]))
 
-  document.getElementById('red-sub').textContent = `${datos.base}.0/${datos.prefijo} · tu IP ${datos.ip}`
+  document.getElementById('red-sub').textContent = T`${datos.base}.0/${datos.prefijo} · tu IP ${datos.ip}`
   document.getElementById('red-cuenta').textContent = `${dispositivos.length} ${dispositivos.length === 1 ? 'equipo' : 'equipos'}`
   dispositivos.forEach((disp, i) => {
     const fila = filaDispositivo(disp, datos)
@@ -170,12 +170,12 @@ function pintarRed(datos) {
 function pintarPuertos(datos) {
   listaRed.replaceChildren()
   const puertos = datos && datos.puertos ? (Array.isArray(datos.puertos) ? datos.puertos : [datos.puertos]) : []
-  document.getElementById('red-titulo').textContent = 'Puertos a la escucha'
+  document.getElementById('red-titulo').textContent = T('Puertos a la escucha')
   const red = puertos.filter(p => !p.local).length
-  document.getElementById('red-sub').textContent = `${puertos.length} en uso · ${red} abiertos a la red`
+  document.getElementById('red-sub').textContent = T`${puertos.length} en uso · ${red} abiertos a la red`
   document.getElementById('red-cuenta').textContent = ''
   if (!puertos.length) {
-    listaRed.append(crear('p', 'red-vacia', 'No hay puertos a la escucha'))
+    listaRed.append(crear('p', 'red-vacia', T('No hay puertos a la escucha')))
     return
   }
   puertos.forEach((p, i) => {
@@ -196,10 +196,10 @@ async function cargarDispositivos(forzar) {
   if (buscandoRed || (!forzar && Date.now() - ultimoDisp < 60000)) return
   buscandoRed = true
   botonRecargar.classList.add('girando')
-  if (!ultimoDisp || forzar) pintarBuscando('Buscando dispositivos en tu red...')
+  if (!ultimoDisp || forzar) pintarBuscando(T('Buscando dispositivos en tu red...'))
   const [datos, estadoRed] = await Promise.all([sistema.red(), sistema.estado(), cargarFabricantes()])
   if (pestanaRed === 'dispositivos') {
-    document.getElementById('red-titulo').textContent = (estadoRed && estadoRed.wifi) || 'Red local'
+    document.getElementById('red-titulo').textContent = (estadoRed && estadoRed.wifi) || T('Red local')
     pintarRed(datos)
   }
   ultimoDisp = Date.now()
@@ -211,7 +211,7 @@ async function cargarPuertos(forzar) {
   if (buscandoRed || (!forzar && Date.now() - ultimoPuertos < 8000)) return
   buscandoRed = true
   botonRecargar.classList.add('girando')
-  if (!ultimoPuertos || forzar) pintarBuscando('Mirando los puertos abiertos...')
+  if (!ultimoPuertos || forzar) pintarBuscando(T('Mirando los puertos abiertos...'))
   const datos = await sistema.puertos()
   if (pestanaRed === 'puertos') pintarPuertos(datos)
   ultimoPuertos = Date.now()

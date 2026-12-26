@@ -15,16 +15,16 @@ const dibujosTiempo = {
 }
 
 const textosTiempo = {
-  sol: 'Despejado',
-  luna: 'Despejado',
-  solNube: 'Poco nuboso',
-  lunaNube: 'Poco nuboso',
-  nube: 'Nublado',
-  niebla: 'Niebla',
-  llovizna: 'Llovizna',
-  lluvia: 'Lluvia',
-  nieve: 'Nieve',
-  tormenta: 'Tormenta'
+  sol: T('Despejado'),
+  luna: T('Despejado'),
+  solNube: T('Poco nuboso'),
+  lunaNube: T('Poco nuboso'),
+  nube: T('Nublado'),
+  niebla: T('Niebla'),
+  llovizna: T('Llovizna'),
+  lluvia: T('Lluvia'),
+  nieve: T('Nieve'),
+  tormenta: T('Tormenta')
 }
 
 function tipoTiempo(codigo, dia = 1) {
@@ -52,14 +52,14 @@ todos('.v-tiempo > *').forEach((el, i) => el.style.setProperty('--i', i))
 function pintarTiempo(datos) {
   if (datos.sinCiudad) {
     vistaTiempo.classList.add('editando')
-    document.getElementById('clima-estado').textContent = '¿De qué ciudad quieres el tiempo?'
+    document.getElementById('clima-estado').textContent = T('¿De qué ciudad quieres el tiempo?')
     document.getElementById('clima-icono').innerHTML = iconoTiempo(2, 1)
     document.getElementById('clima-temp').textContent = ''
     return
   }
   if (document.activeElement !== inputCiudad) vistaTiempo.classList.remove('editando')
   if (datos.error || !datos.actual) {
-    document.getElementById('clima-estado').textContent = 'Sin conexión'
+    document.getElementById('clima-estado').textContent = T('Sin conexión')
     document.getElementById('clima-ciudad').textContent = datos.ciudad || ''
     return
   }
@@ -72,9 +72,9 @@ function pintarTiempo(datos) {
   document.getElementById('clima-temp').textContent = grados(actual.temperature_2m)
   document.getElementById('clima-estado').textContent = textosTiempo[tipo]
   document.getElementById('clima-ciudad').textContent = datos.ciudad
-  document.getElementById('clima-extra').textContent = `Sensación ${grados(actual.apparent_temperature)} · Humedad ${actual.relative_humidity_2m}% · Viento ${Math.round(actual.wind_speed_10m)} km/h`
-  document.getElementById('clima-max').textContent = 'Máx ' + grados(dias.temperature_2m_max[0])
-  document.getElementById('clima-min').textContent = 'Mín ' + grados(dias.temperature_2m_min[0])
+  document.getElementById('clima-extra').textContent = T`Sensación ${grados(actual.apparent_temperature)} · ${actual.relative_humidity_2m}% hum. · ${Math.round(actual.wind_speed_10m)} ${datos.unidadViento || 'km/h'}`
+  document.getElementById('clima-max').textContent = T('Máx ') + grados(dias.temperature_2m_max[0])
+  document.getElementById('clima-min').textContent = T('Mín ') + grados(dias.temperature_2m_min[0])
 
   const ahora = actual.time.slice(0, 13)
   let inicio = horas.time.findIndex(hora => hora.slice(0, 13) >= ahora)
@@ -83,14 +83,13 @@ function pintarTiempo(datos) {
   for (let i = 0; i < 6; i++) {
     const indice = inicio + i * 2
     if (indice >= horas.time.length) break
-    const etiqueta = i === 0 ? 'Ahora' : horas.time[indice].slice(11, 13) + 'h'
+    const etiqueta = i === 0 ? T('Ahora') : horas.time[indice].slice(11, 13) + 'h'
     columnasHoras.push(`<div class="col-clima"><small>${etiqueta}</small><span class="mini-icono">${iconoTiempo(horas.weather_code[indice], horas.is_day[indice])}</span><b>${grados(horas.temperature_2m[indice])}</b></div>`)
   }
   document.getElementById('clima-horas').innerHTML = columnasHoras.join('')
 
-  const nombresDia = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
   document.getElementById('clima-dias').innerHTML = dias.time.map((fecha, i) => {
-    const etiqueta = i === 0 ? 'Hoy' : nombresDia[new Date(fecha + 'T12:00').getDay()]
+    const etiqueta = i === 0 ? T('Hoy') : new Date(fecha + 'T12:00').toLocaleDateString(region(), { weekday: 'short' }).replace(/^./, l => l.toUpperCase()).replace('.', '')
     const lluvia = dias.precipitation_probability_max[i]
     return `<div class="col-clima"><small>${etiqueta}</small><span class="mini-icono">${iconoTiempo(dias.weather_code[i], 1)}</span><b>${grados(dias.temperature_2m_max[i])}<em>${grados(dias.temperature_2m_min[i])}</em></b>${lluvia >= 30 ? `<i class="prob">${lluvia}%</i>` : ''}</div>`
   }).join('')
@@ -118,11 +117,11 @@ inputCiudad.addEventListener('keydown', async evento => {
   inputCiudad.disabled = false
   if (!ciudad) {
     inputCiudad.value = ''
-    inputCiudad.placeholder = 'No la encuentro, prueba otra'
+    inputCiudad.placeholder = T('No la encuentro, prueba otra')
     inputCiudad.focus()
     return
   }
-  inputCiudad.placeholder = 'Escribe tu ciudad y pulsa Enter'
+  inputCiudad.placeholder = T('Escribe tu ciudad y pulsa Enter')
   vistaTiempo.classList.remove('editando')
   inputCiudad.blur()
   cargarTiempo(true)

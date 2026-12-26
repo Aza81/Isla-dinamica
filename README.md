@@ -1,46 +1,56 @@
 # Isla
 
-Una Dynamic Island para Windows, hecha con Electron y PowerShell.
+**English** · [Español](README.es.md)
 
-<a href="https://github.com/Aza81/Isla-dinamica/releases/latest"><img src="capturas/descargar.png" alt="Descargar para Windows" height="52"></a>
+A Dynamic Island for Windows, built with Electron and PowerShell.
 
-En la página que se abre, pulsa `Instalar-Isla` (el archivo `.exe`). Es gratis y luego se actualiza sola.
+![The island opening: music with lyrics, panel, weather, timer and a notification](capturas/en/isla.webp)
 
-![Isla en reposo](capturas/reposo.png)
+<a href="https://github.com/Aza81/Isla-dinamica/releases/latest"><img src="capturas/en/download.png" alt="Download for Windows" height="52"></a>
 
-| Panel | Temporizador | Tu PC |
+On the page that opens, click `Instalar-Isla` (the `.exe` file). It's free, and it updates itself from then on.
+
+| Panel | Timer | Your PC |
 | --- | --- | --- |
-| ![Panel](capturas/panel.png) | ![Temporizador](capturas/temporizador.png) | ![Uso del PC](capturas/uso.png) |
+| ![Panel](capturas/en/panel.png) | ![Timer](capturas/en/temporizador.png) | ![PC usage](capturas/en/uso.png) |
 
-| Letra | Discord | Temas |
+| Lyrics | Discord | Themes |
 | --- | --- | --- |
-| ![Letra de la canción](capturas/letra.png) | ![Llamada de Discord](capturas/discord.png) | ![Temas](capturas/temas.png) |
+| ![Song lyrics](capturas/en/letra.png) | ![Discord call](capturas/en/discord.png) | ![Themes](capturas/en/temas.png) |
 
-## Qué hace
+## What it does
 
-- **Presentación al instalar:** se deja a tu gusto viendo cada cambio en una isla de muestra.
-- **Tres formas:** píldora, círculo y estilo iPhone.
-- **Música:** carátula, controles y letra sincronizada de lo que suene en Windows.
-- **Discord:** quién habla, quién te llama, y silenciarte o salir desde la isla.
-- **Temas:** color, tamaño y transparencia.
-- **Tiempo:** temporizador, Pomodoro y cronómetro, visibles con la isla en reposo.
-- **Calendario:** notas, cuenta atrás y recordatorios para las notas con hora (`17:30 dentista`).
-- **Avisos:** notificaciones de Windows, batería y no molestar.
-- **PC:** procesador, memoria, disco, red, puertos y dispositivos de tu wifi.
-- **Bandeja:** suelta archivos en la isla y arrástralos luego a donde quieras.
-- **No estorba:** con una ventana debajo se recoge en una línea fina y deja libres las pestañas.
-- **Modo juego:** se esconde y casi se para con algo a pantalla completa.
-- **Y además:** el tiempo, portapapeles, cámara, volumen con la rueda y punto de micrófono y cámara en uso.
+- **Welcome tour:** set it up your way and watch every change on a sample island.
+- **Three shapes:** pill, circle and iPhone style.
+- **Music:** artwork, controls and synced lyrics for whatever is playing on Windows.
+- **Discord:** see who's talking and who's calling, and mute or leave from the island.
+- **Themes:** colour, size and transparency.
+- **Time:** timer, Pomodoro and stopwatch, visible while the island is closed.
+- **Calendar:** notes, countdowns and reminders for notes with a time (`17:30 dentist`).
+- **Alerts:** Windows notifications, battery and do not disturb.
+- **PC:** processor, memory, disk, network, ports and the devices on your Wi-Fi.
+- **Tray:** drop files on the island and drag them out wherever you need them.
+- **Out of your way:** with a window underneath it tucks into a thin line and leaves your tabs free.
+- **English and Spanish:** follows your Windows language, and you can change it in Settings.
+- **Game mode:** hides and almost stops when something is full screen.
+- **And also:** weather, clipboard, camera, volume with the mouse wheel, and a dot when the microphone or camera is in use.
 
-## Instalar
+## Install
 
-Descarga `Instalar-Isla` de la [última versión](../../releases/latest) y ábrelo. Después se actualiza sola. Windows avisa la primera vez porque el programa no está firmado: «Más información» y «Ejecutar de todas formas».
+Download `Instalar-Isla` from the [latest release](../../releases/latest) and open it. After that it updates itself. Windows shows a warning the first time because the app isn't signed: choose "More info" and "Run anyway".
 
-También hay un zip que no necesita instalarse. El resto de instrucciones están en [LEEME.txt](LEEME.txt).
+There is also a zip that doesn't need installing.
 
-## Desarrollo
+| Shortcut | |
+| --- | --- |
+| Click | Open the island |
+| Right-click | Settings |
+| Mouse wheel | Volume |
+| `Ctrl` + `0` | Open or close it |
 
-Hace falta Windows y Node 22.
+## Development
+
+You need Windows and Node 22.
 
 ```
 npm install
@@ -50,27 +60,35 @@ npm run prueba:ayudante
 npm run prueba:arranque
 npm run prueba:novedades
 npm run prueba:bienvenida
+npm run prueba:ingles
 npm run prueba:consumo
 npm run instalador
 ```
 
-| Archivo | Para qué |
+The code and its comments are in Spanish.
+
+| File | What it's for |
 | --- | --- |
-| `app/main.js` | Ventana, bandeja y permisos |
-| `app/helper.ps1` | Todo lo que se le pide a Windows: volumen, música, notificaciones y ventanas |
-| `app/app.js` | Estados de la isla, música y panel |
-| `app/avisos.js` | Cola de avisos, notificaciones y batería |
-| `app/temporizador.js`, `bandeja.js`, `uso.js` | Pantallas |
-| `app/discord.js`, `voz.js` | Conexión local con Discord y su pantalla |
-| `app/letras.js`, `letra.js` | Buscar la letra y seguirla |
-| `app/actualizar.js`, `version.js` | Actualizaciones |
-| `app/bienvenida.*`, `temas.js` | Presentación y colores |
-| `app/extras.js` | No molestar, recordatorios y punto de micrófono y cámara |
+| `app/main.js` | Window, tray icon and permissions |
+| `app/helper.ps1` | Everything we ask Windows for: volume, music, notifications and windows |
+| `app/app.js` | Island states, music and panel |
+| `app/avisos.js` | Alert queue, notifications and battery |
+| `app/temporizador.js`, `bandeja.js`, `uso.js` | Timer, file tray and PC usage views |
+| `app/discord.js`, `voz.js` | Local connection to Discord and its view |
+| `app/letras.js`, `letra.js` | Finding the lyrics and following them |
+| `app/actualizar.js`, `version.js` | Updates |
+| `app/idiomas.js` | Every text in English; another language only needs another list |
+| `app/bienvenida.*`, `temas.js` | Welcome tour and colours |
+| `app/extras.js` | Do not disturb, reminders and the microphone and camera dot |
 
-Cada subida se prueba en Windows con GitHub Actions, que también compara el consumo con la 1.2, instala Isla, la actualiza y la desinstala. Cuando en `main` cambia la versión de `app/package.json`, se publica sola con las notas de `notas/`.
+Every push is tested on Windows with GitHub Actions, which also compares resource usage with 1.2 and installs, updates and uninstalls Isla. When the version in `app/package.json` changes on `main`, it is released automatically with the notes in `notas/`.
 
-El logo de Discord sale de [Simple Icons](https://simpleicons.org). Discord es una marca de Discord Inc.; Isla no tiene relación con ellos.
+The Discord logo comes from [Simple Icons](https://simpleicons.org). Discord is a trademark of Discord Inc.; Isla is not affiliated with them.
 
-## Privacidad
+## Privacy
 
-No envía datos a ningún servidor propio. El tiempo se pide a Open-Meteo con tu ciudad o tu ubicación. La letra se busca en LRCLIB con el título, el artista y la duración. Discord se habla por su canal local, y el permiso se guarda cifrado con tu cuenta de Windows. Las versiones nuevas se miran en GitHub. El historial del portapapeles vive en memoria y se borra al cerrar.
+Isla has no server of its own and sends it nothing. Weather is requested from Open-Meteo with your city or location. Lyrics are looked up on LRCLIB by title, artist and duration. Discord is reached through its local channel, and the permission is stored encrypted with your Windows account. New versions are checked on GitHub. Clipboard history lives in memory and is erased when you close Isla.
+
+## License
+
+[MIT](LICENSE). Use it, change it and share it, as long as you keep the notice with the author's name.

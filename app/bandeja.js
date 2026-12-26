@@ -17,7 +17,7 @@ function tamano(bytes) {
     n /= 1024
     i++
   }
-  return n.toLocaleString('es-ES', { maximumFractionDigits: n < 10 ? 1 : 0 }) + ' ' + unidades[i]
+  return n.toLocaleString(region(), { maximumFractionDigits: n < 10 ? 1 : 0 }) + ' ' + unidades[i]
 }
 
 function guardarBandeja(rutas) {
@@ -27,19 +27,19 @@ function guardarBandeja(rutas) {
 
 function fichaArchivo(archivo) {
   const ficha = crear('div', 'ban-item')
-  ficha.title = `${archivo.ruta}\nDoble clic para abrir, arrastra para sacarlo`
+  ficha.title = T`${archivo.ruta}\nDoble clic para abrir, arrastra para sacarlo`
   ficha.draggable = true
   const imagen = crear('img')
   if (archivo.icono) imagen.src = archivo.icono
   const quitar = crear('button')
   quitar.innerHTML = icono('cerrar')
-  quitar.title = 'Quitar de la bandeja'
+  quitar.title = T('Quitar de la bandeja')
   quitar.addEventListener('click', evento => {
     evento.stopPropagation()
     guardarBandeja(rutasBandeja.filter(r => r !== archivo.ruta))
     cargarBandeja()
   })
-  ficha.append(imagen, crear('span', '', archivo.nombre), crear('small', '', archivo.carpeta ? 'Carpeta' : tamano(archivo.bytes)), quitar)
+  ficha.append(imagen, crear('span', '', archivo.nombre), crear('small', '', archivo.carpeta ? T('Carpeta') : tamano(archivo.bytes)), quitar)
   ficha.addEventListener('dblclick', () => sistema.abrirArchivo(archivo.ruta))
   ficha.addEventListener('dragstart', evento => {
     evento.preventDefault()
@@ -57,8 +57,8 @@ async function cargarBandeja() {
   // los que ya no existen se caen solos
   if (archivos.length !== pedidas.length) guardarBandeja(archivos.map(a => a.ruta))
   const n = archivos.length
-  subBandeja.textContent = n ? `${n} ${n === 1 ? 'archivo' : 'archivos'} · arrástralos a donde quieras` : 'Un sitio para dejar archivos a mano'
-  if (!n) return listaBandeja.replaceChildren(crear('p', 'ban-vacia', 'Suelta aquí archivos o carpetas'))
+  subBandeja.textContent = n ? T`${n} ${n === 1 ? T('archivo') : T('archivos')} · arrástralos a donde quieras` : T('Un sitio para dejar archivos a mano')
+  if (!n) return listaBandeja.replaceChildren(crear('p', 'ban-vacia', T('Suelta aquí archivos o carpetas')))
   listaBandeja.replaceChildren(...archivos.map(fichaArchivo))
 }
 

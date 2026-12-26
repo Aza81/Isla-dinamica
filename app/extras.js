@@ -10,8 +10,8 @@ function pintarMolestar() {
   const activo = noMolestar()
   botonMolestar.classList.toggle('on', activo)
   botonMolestar.title = activo
-    ? `No molestar hasta las ${new Date(molestarHasta).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`
-    : 'No molestar durante 1 hora'
+    ? T`No molestar hasta las ${new Date(molestarHasta).toLocaleTimeString(region(), { hour: '2-digit', minute: '2-digit' })}`
+    : T('No molestar durante 1 hora')
 }
 
 botonMolestar.addEventListener('click', () => {
@@ -36,7 +36,7 @@ function citasDe(nota) {
     // cada hora se queda con el texto que la sigue; si no hay, con el que la precede
     const detras = nota.slice(h.index + h[0].length, horas[i + 1] ? horas[i + 1].index : undefined)
     const limpiar = t => t.replace(/^[\s,;.\-–·]+|[\s,;.\-–·]+$/g, '')
-    return { minuto: h[1] * 60 + Number(h[2]), hora: `${h[1].padStart(2, '0')}:${h[2]}`, texto: limpiar(detras) || (i === 0 && limpiar(nota.slice(0, h.index))) || 'Recordatorio' }
+    return { minuto: h[1] * 60 + Number(h[2]), hora: `${h[1].padStart(2, '0')}:${h[2]}`, texto: limpiar(detras) || (i === 0 && limpiar(nota.slice(0, h.index))) || T('Recordatorio') }
   })
 }
 
@@ -58,7 +58,7 @@ function mirarRecordatorios() {
     sistema.asomar(9000)
     encolarAviso('notif', () => pintarNotif({
       titulo: cita.texto,
-      texto: tipo === 'ya' ? `Es la hora · ${cita.hora}` : `Dentro de ${falta} min · ${cita.hora}`,
+      texto: tipo === 'ya' ? T`Es la hora · ${cita.hora}` : T`Dentro de ${falta} min · ${cita.hora}`,
       dibujo: 'crono',
       color: '#ff375f'
     }), 7000, 10 * 60 * 1000, true)
@@ -79,7 +79,7 @@ async function mirarPrivacidad() {
   const micro = p ? [].concat(p.micro || []) : []
   const camaras = p ? [].concat(p.camara || []) : []
   puntoUso.className = 'punto-uso' + (camaras.length ? ' camara' : micro.length ? ' micro' : '')
-  puntoUso.title = [camaras.length && `Cámara: ${camaras.join(', ')}`, micro.length && `Micrófono: ${micro.join(', ')}`].filter(Boolean).join(' · ')
+  puntoUso.title = [camaras.length && T`Cámara: ${camaras.join(', ')}`, micro.length && T`Micrófono: ${micro.join(', ')}`].filter(Boolean).join(' · ')
 }
 
 cada(5000, mirarPrivacidad)
@@ -87,10 +87,10 @@ cada(5000, mirarPrivacidad)
 // ---------- comprobaciones ----------
 sistema.hayBateria().then(hay => isla.classList.toggle('sin-bateria', hay === false))
 
-const NOMBRES_SALUD = { volumen: 'el volumen', ventanas: 'detectar ventanas', teclas: 'las teclas de música', musica: 'la música' }
+const NOMBRES_SALUD = { volumen: T('el volumen'), ventanas: T('detectar ventanas'), teclas: T('las teclas de música'), musica: T('la música') }
 
 async function revisarSalud() {
   const s = await sistema.salud()
-  const mal = s ? Object.keys(NOMBRES_SALUD).filter(k => !s[k]).map(k => NOMBRES_SALUD[k]) : ['el ayudante de Windows']
-  document.getElementById('aj-salud').textContent = mal.length ? 'No funciona en este PC: ' + mal.join(', ') : ''
+  const mal = s ? Object.keys(NOMBRES_SALUD).filter(k => !s[k]).map(k => NOMBRES_SALUD[k]) : [T('el ayudante de Windows')]
+  document.getElementById('aj-salud').textContent = mal.length ? T('No funciona en este PC: ') + mal.join(', ') : ''
 }

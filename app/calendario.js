@@ -1,4 +1,9 @@
-const nombresMes = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+// del lunes 1 de enero de 2024 en adelante, para sacar la inicial de cada día
+document.querySelector('.cal-semana').replaceChildren(...Array.from({ length: 7 }, (_, i) => {
+  const dia = document.createElement('span')
+  dia.textContent = new Date(2024, 0, 1 + i).toLocaleDateString(region(), { weekday: 'narrow' })
+  return dia
+}))
 const gridDias = document.getElementById('cal-dias')
 const campoNota = document.getElementById('cal-nota')
 let mesVisto = new Date()
@@ -34,6 +39,8 @@ function pascua(anio) {
 }
 
 function festivos(anio) {
+  // son los de España: en inglés no se enseñan
+  if (region() !== 'es-ES') return {}
   const lista = {
     [`${anio}-01-01`]: 'Año Nuevo',
     [`${anio}-01-06`]: 'Reyes',
@@ -94,7 +101,7 @@ function pintarCalendario() {
   const libres = { ...festivos(anio - 1), ...festivos(anio), ...festivos(anio + 1) }
   const notas = leerNotas()
   const metas = leerMetas()
-  document.getElementById('cal-mes').textContent = `${nombresMes[mes]} ${anio}`
+  document.getElementById('cal-mes').textContent = `${new Date(anio, mes).toLocaleDateString(region(), { month: 'long' })} ${anio}`
   const primero = new Date(anio, mes, 1)
   const hueco = (primero.getDay() + 6) % 7
   const celdas = []
@@ -129,13 +136,13 @@ function pintarCuenta() {
     delete banner.dataset.fecha
     return
   }
-  const cuando = proxima.dias === 0 ? '¡hoy!' : proxima.dias === 1 ? 'mañana' : `faltan ${proxima.dias} días`
+  const cuando = proxima.dias === 0 ? T('¡hoy!') : proxima.dias === 1 ? T('mañana') : T`faltan ${proxima.dias} días`
   const ico = document.createElement('span')
   ico.className = 'ct-ico'
   ico.innerHTML = icono('arena')
   const texto = document.createElement('span')
   texto.className = 'ct-txt'
-  texto.textContent = notas[proxima.clave] || 'Cuenta atrás'
+  texto.textContent = notas[proxima.clave] || T('Cuenta atrás')
   const fuerte = document.createElement('strong')
   fuerte.textContent = cuando
   banner.append(ico, texto, fuerte)
@@ -145,7 +152,7 @@ function pintarCuenta() {
 
 function pintarDetalle() {
   const clave = claveDia(diaElegido)
-  const texto = diaElegido.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const texto = diaElegido.toLocaleDateString(region(), { weekday: 'long', day: 'numeric', month: 'long' })
   document.getElementById('cal-sel').textContent = texto.charAt(0).toUpperCase() + texto.slice(1)
   document.getElementById('cal-festivo').textContent = festivos(diaElegido.getFullYear())[clave] || ''
   if (document.activeElement !== campoNota) campoNota.value = leerNotas()[clave] || ''

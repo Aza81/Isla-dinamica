@@ -6,10 +6,10 @@ let avisoClipTimer
 
 function hace(hora) {
   const segundos = Math.max(0, Math.round((Date.now() - hora) / 1000))
-  if (segundos < 45) return 'ahora mismo'
-  if (segundos < 3600) return `hace ${Math.max(1, Math.round(segundos / 60))} min`
-  if (segundos < 86400) return `hace ${Math.round(segundos / 3600)} h`
-  return 'hace más de un día'
+  if (segundos < 45) return T('ahora mismo')
+  if (segundos < 3600) return T`hace ${Math.max(1, Math.round(segundos / 60))} min`
+  if (segundos < 86400) return T`hace ${Math.round(segundos / 3600)} h`
+  return T('hace más de un día')
 }
 
 function resumenClip(texto) {
@@ -36,7 +36,7 @@ function filaClip(entrada, i) {
   boton.append(circulo, textos)
   boton.addEventListener('click', () => {
     sistema.copiar(entrada.texto)
-    avisarClip('Copiado, ya puedes pegarlo')
+    avisarClip(T('Copiado, ya puedes pegarlo'))
     setTimeout(cargarPortapapeles, 900)
   })
   fila.append(boton)
@@ -45,8 +45,8 @@ function filaClip(entrada, i) {
 
 async function cargarPortapapeles() {
   if (typeof ajustes !== 'undefined' && !ajustes.portapapeles) {
-    subClip.textContent = 'Historial desactivado en Ajustes'
-    listaClip.replaceChildren(crear('div', 'clip-vacio', 'Actívalo en Ajustes para guardar lo que copies'))
+    subClip.textContent = T('Historial desactivado en Ajustes')
+    listaClip.replaceChildren(crear('div', 'clip-vacio', T('Actívalo en Ajustes para guardar lo que copies')))
     firmaClip = ''
     return
   }
@@ -55,15 +55,15 @@ async function cargarPortapapeles() {
   const firma = datos.map(d => d.hora).join('|') + '|' + Math.floor(Date.now() / 60000)
   if (firma === firmaClip) return
   firmaClip = firma
-  subClip.textContent = datos.length ? `${datos.length} ${datos.length === 1 ? 'texto copiado' : 'textos copiados'} · clic para volver a copiar` : 'Lo último que has copiado'
-  if (!datos.length) return listaClip.replaceChildren(crear('div', 'clip-vacio', 'Todavía no has copiado nada'))
+  subClip.textContent = datos.length ? T`${datos.length} ${datos.length === 1 ? T('texto copiado') : T('textos copiados')} · clic para volver a copiar` : T('Lo último que has copiado')
+  if (!datos.length) return listaClip.replaceChildren(crear('div', 'clip-vacio', T('Todavía no has copiado nada')))
   listaClip.replaceChildren(...datos.map(filaClip))
 }
 
 document.getElementById('clip-borrar').addEventListener('click', async () => {
   await sistema.borrarPortapapeles()
   firmaClip = ''
-  avisarClip('Historial borrado')
+  avisarClip(T('Historial borrado'))
   cargarPortapapeles()
 })
 

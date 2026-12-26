@@ -4,6 +4,7 @@ const net = require('net')
 const path = require('path')
 const os = require('os')
 const crypto = require('crypto')
+const { T } = require('./idiomas')
 
 const PERMISOS = ['identify', 'rpc', 'rpc.voice.read', 'rpc.voice.write', 'rpc.notifications.read']
 const VUELTA = 'http://127.0.0.1'
@@ -65,11 +66,11 @@ module.exports = function crearDiscord({ leer, guardar, avisar, cara, llamada })
 
   function orden(cmd, args, evt, limite = 10000) {
     return new Promise((bien, mal) => {
-      if (!listo) return mal(new Error('sin conexión'))
+      if (!listo) return mal(new Error(T('sin conexión')))
       const nonce = crypto.randomUUID()
       const reloj = setTimeout(() => {
         esperas.delete(nonce)
-        mal(new Error('Discord no contesta'))
+        mal(new Error(T('Discord no contesta')))
       }, limite)
       esperas.set(nonce, m => {
         clearTimeout(reloj)
@@ -109,7 +110,7 @@ module.exports = function crearDiscord({ leer, guardar, avisar, cara, llamada })
     canal = null
     gente.clear()
     turno++
-    esperas.forEach(f => f({ evt: 'ERROR', data: { message: 'Discord se ha cerrado' } }))
+    esperas.forEach(f => f({ evt: 'ERROR', data: { message: T('Discord se ha cerrado') } }))
     esperas.clear()
     cambio()
   }
@@ -131,7 +132,7 @@ module.exports = function crearDiscord({ leer, guardar, avisar, cara, llamada })
       }
       if (op === 3) enviar(4, m)
       else if (op === 2) {
-        error = m.code === 4000 ? 'Ese Application ID no existe' : (m.message || 'Discord ha cortado la conexión')
+        error = m.code === 4000 ? T('Ese Application ID no existe') : (m.message || T('Discord ha cortado la conexión'))
         cambio()
       } else if (op === 1) mensaje(m)
     }
@@ -163,7 +164,7 @@ module.exports = function crearDiscord({ leer, guardar, avisar, cara, llamada })
       cambio()
     } else if (m.evt === 'NOTIFICATION_CREATE') {
       // tipo 3 = alguien ha empezado una llamada
-      if ((d.message && d.message.type === 3) || LLAMADA.test(d.body || '')) llamada({ nombre: d.title || 'Alguien', foto: d.icon_url })
+      if ((d.message && d.message.type === 3) || LLAMADA.test(d.body || '')) llamada({ nombre: d.title || T('Alguien'), foto: d.icon_url })
     }
   }
 
@@ -199,8 +200,8 @@ module.exports = function crearDiscord({ leer, guardar, avisar, cara, llamada })
 
   function falla(e) {
     error = e.oauth === 'invalid_client' || e.oauth === 'unauthorized_client'
-      ? 'Activa «Public Client» en OAuth2, o pega aquí el Client Secret'
-      : e.codigo === 5000 || /denied|cancel/i.test(e.message) ? 'No has dado permiso en Discord' : e.message
+      ? T('Activa «Public Client» en OAuth2, o pega aquí el Client Secret')
+      : e.codigo === 5000 || /denied|cancel/i.test(e.message) ? T('No has dado permiso en Discord') : e.message
     cambio()
     throw e
   }
@@ -219,7 +220,7 @@ module.exports = function crearDiscord({ leer, guardar, avisar, cara, llamada })
   async function vincular(cliente, secreto) {
     cliente = String(cliente || '').trim()
     if (!/^\d{15,22}$/.test(cliente)) {
-      error = 'El Application ID son solo números (unos 18 o 19)'
+      error = T('El Application ID son solo números (unos 18 o 19)')
       return cambio()
     }
     if (vinculando) return
@@ -231,7 +232,7 @@ module.exports = function crearDiscord({ leer, guardar, avisar, cara, llamada })
     cambio()
     try {
       await new Promise((bien, mal) => {
-        const reloj = setTimeout(() => mal(new Error(error || 'Abre Discord en este PC y vuelve a intentarlo')), 6000)
+        const reloj = setTimeout(() => mal(new Error(error || T('Abre Discord en este PC y vuelve a intentarlo'))), 6000)
         alListo = () => {
           clearTimeout(reloj)
           bien()
@@ -308,7 +309,7 @@ module.exports = function crearDiscord({ leer, guardar, avisar, cara, llamada })
     const mismo = anterior && d && anterior.id === d.id
     if (anterior && !mismo) DEL_CANAL.forEach(evt => orden('UNSUBSCRIBE', { channel_id: anterior.id }, evt).catch(() => {}))
     gente = new Map()
-    canal = d ? { id: d.id, nombre: d.name || 'Llamada' } : null
+    canal = d ? { id: d.id, nombre: d.name || T('Llamada') } : null
     if (d) {
       ;(d.voice_states || []).forEach(apuntar)
       if (!mismo) DEL_CANAL.forEach(evt => orden('SUBSCRIBE', { channel_id: d.id }, evt).catch(() => {}))

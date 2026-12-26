@@ -14,7 +14,7 @@ function avisar(texto) {
 
 navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
   .then(flujo => video.srcObject = flujo)
-  .catch(() => avisar('No se ha podido abrir la cámara'))
+  .catch(() => avisar(T('No se ha podido abrir la cámara')))
 
 marco.addEventListener('pointerdown', evento => {
   if (evento.button !== 0 || evento.target.closest('button')) return
@@ -50,7 +50,7 @@ document.getElementById('btn-foto').addEventListener('click', async () => {
   void flash.offsetWidth
   flash.classList.add('disparo')
   await sistema.foto(lienzo.toDataURL('image/jpeg', 0.92))
-  avisar('Guardada en Imágenes › Isla')
+  avisar(T('Guardada en Imágenes › Isla'))
 })
 
 document.getElementById('btn-ampliar').addEventListener('click', () => sistema.ampliarMini())

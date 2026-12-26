@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('sistema', {
   bienvenidaAjustes: nuevos => ipcRenderer.send('bienvenidaAjustes', nuevos),
   bienvenidaFin: () => ipcRenderer.send('bienvenidaFin'),
   alAjustes: funcion => ipcRenderer.on('ajustes', (e, nuevos) => funcion(nuevos)),
+  idioma: ipcRenderer.sendSync('idioma'),
+  ponerIdioma: nuevo => ipcRenderer.send('ponerIdioma', nuevo),
   escala: valor => ipcRenderer.send('escala', valor),
   micro: () => ipcRenderer.invoke('micro'),
   letra: cancion => ipcRenderer.invoke('letra', cancion),

@@ -3,6 +3,7 @@ const { spawn, execFile, execFileSync } = require('child_process')
 const path = require('path')
 const fs = require('fs')
 const os = require('os')
+const { T, IDIOMAS, fijarIdioma, deIdioma, actual } = require('./idiomas')
 const { letra } = require('./letras')
 const crearDiscord = require('./discord')
 const crearActualizador = require('./actualizar')
@@ -32,7 +33,7 @@ if (ahorro) {
 const MINI_ANCHO = 252
 const MINI_ALTO = 200
 const TECLA_MINI = 'Control+/'
-const NOMBRE_TECLA_MINI = 'Ctrl+Ç'
+const nombreTeclaMini = () => actual() === 'es' ? 'Ctrl+Ç' : 'Ctrl+/'
 
 let ventana
 let mini
@@ -312,17 +313,17 @@ function cambiarAhorro(activo) {
 
 function menuBandeja() {
   return Menu.buildFromTemplate([
-    { label: 'Mostrar isla', type: 'checkbox', checked: mostrandoIsla, click: item => {
+    { label: T('Mostrar isla'), type: 'checkbox', checked: mostrandoIsla, click: item => {
       mostrandoIsla = item.checked
       mostrarVentana(item.checked && !ocultaPorVentana)
     } },
-    { label: 'Modo ahorro de memoria (reinicia Isla)', type: 'checkbox', checked: leerConfig().ahorro !== false, click: item => cambiarAhorro(item.checked) },
-    { label: 'Iniciar con Windows', type: 'checkbox', checked: app.getLoginItemSettings(opcionesInicio()).openAtLogin, click: item => ponerInicio(item.checked) },
+    { label: T('Modo ahorro de memoria (reinicia Isla)'), type: 'checkbox', checked: leerConfig().ahorro !== false, click: item => cambiarAhorro(item.checked) },
+    { label: T('Iniciar con Windows'), type: 'checkbox', checked: app.getLoginItemSettings(opcionesInicio()).openAtLogin, click: item => ponerInicio(item.checked) },
     { type: 'separator' },
-    { label: `Cámara mini (${NOMBRE_TECLA_MINI})`, click: alternarMini },
-    { label: 'Abrir carpeta de fotos', click: abrirFotos },
-    { label: 'Ver la presentación', click: () => presentar() },
-    { label: 'Salir', click: () => app.quit() }
+    { label: T`Cámara mini (${nombreTeclaMini()})`, click: alternarMini },
+    { label: T('Abrir carpeta de fotos'), click: abrirFotos },
+    { label: T('Ver la presentación'), click: () => presentar() },
+    { label: T('Salir'), click: () => app.quit() }
   ])
 }
 
@@ -549,9 +550,31 @@ async function lugarTiempo() {
   const { ciudad } = leerConfig()
   if (ciudad) return ciudad
   if (ubicacionWindows === undefined) ubicacionWindows = await pedir('ubicacion')
-  if (ubicacionWindows && ubicacionWindows.lat != null) return { nombre: 'Mi ubicación', lat: ubicacionWindows.lat, lon: ubicacionWindows.lon }
+  if (ubicacionWindows && ubicacionWindows.lat != null) return { nombre: T('Mi ubicación'), lat: ubicacionWindows.lat, lon: ubicacionWindows.lon }
   return null
 }
+
+// ---- idioma: el elegido o, si no, el de Windows ----
+const ponerIdioma = () => fijarIdioma(leerConfig().idioma || deIdioma(app.getPreferredSystemLanguages()[0] || app.getLocale()))
+ipcMain.on('idioma', e => e.returnValue = actual())
+ipcMain.on('ponerIdioma', (e, nuevo) => {
+  if (!IDIOMAS[nuevo] || nuevo === actual()) return
+  guardarConfig({ idioma: nuevo })
+  fijarIdioma(nuevo)
+  bandeja.setContextMenu(menuBandeja())
+  // la isla se vuelve a cargar con los textos nuevos; lo que recordaba este proceso empieza de cero con ella
+  for (const v of [ventana, mini, presentacion]) {
+    if (!viva(v)) continue
+    if (v === ventana) {
+      recibirClics(false)
+      apartada = false
+    }
+    v.webContents.reload()
+  }
+})
+
+// en Estados Unidos, grados Fahrenheit y millas
+const imperial = () => app.getLocaleCountryCode() === 'US'
 
 ipcMain.handle('tiempo', async (e, forzar) => {
   if (!forzar && tiempoGuardado && Date.now() - tiempoGuardado.hora < 15 * 60 * 1000) return tiempoGuardado.datos
@@ -565,12 +588,13 @@ ipcMain.handle('tiempo', async (e, forzar) => {
       hourly: 'temperature_2m,weather_code,is_day',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
       timezone: 'auto',
-      forecast_days: 5
+      forecast_days: 5,
+      ...(imperial() && { temperature_unit: 'fahrenheit', wind_speed_unit: 'mph' })
     })
     const respuesta = await fetch(`https://api.open-meteo.com/v1/forecast?${parametros}`)
     if (!respuesta.ok) throw new Error(respuesta.status)
     const json = await respuesta.json()
-    const datos = { ciudad: lugar.nombre, actual: json.current, horas: json.hourly, dias: json.daily }
+    const datos = { ciudad: lugar.nombre, actual: json.current, horas: json.hourly, dias: json.daily, unidadViento: imperial() ? 'mph' : 'km/h' }
     tiempoGuardado = { hora: Date.now(), datos }
     return datos
   } catch {
@@ -580,7 +604,7 @@ ipcMain.handle('tiempo', async (e, forzar) => {
 
 ipcMain.handle('buscarCiudad', async (e, texto) => {
   try {
-    const parametros = new URLSearchParams({ name: texto, count: 1, language: 'es', format: 'json' })
+    const parametros = new URLSearchParams({ name: texto, count: 1, language: actual(), format: 'json' })
     const respuesta = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${parametros}`)
     const json = await respuesta.json()
     const sitio = json.results && json.results[0]
@@ -736,7 +760,7 @@ ipcMain.on('asomar', (e, ms) => {
 })
 
 // ---- bandeja de archivos: se guarda la ruta, nunca se copia ni se mueve nada ----
-ipcMain.handle('archivos', async (e, rutas) => {
+ipcMain.handle(T('archivos'), async (e, rutas) => {
   const lista = await Promise.all((Array.isArray(rutas) ? rutas : []).slice(0, 20).map(async ruta => {
     try {
       const datos = await fs.promises.stat(ruta)
@@ -749,7 +773,7 @@ ipcMain.handle('archivos', async (e, rutas) => {
   return lista.filter(Boolean)
 })
 ipcMain.handle('elegirArchivos', async () => {
-  const r = await dialog.showOpenDialog({ title: 'Añadir a la bandeja', properties: ['openFile', 'multiSelections'] })
+  const r = await dialog.showOpenDialog({ title: T('Añadir a la bandeja'), properties: ['openFile', 'multiSelections'] })
   return r.canceled ? [] : r.filePaths
 })
 ipcMain.on('abrirArchivo', (e, ruta) => shell.openPath(String(ruta)))
@@ -952,6 +976,7 @@ ipcMain.on('soltarMini', () => {
 
 app.whenReady().then(() => {
   if (!unica) return
+  ponerIdioma()
   session.defaultSession.setPermissionRequestHandler((wc, permiso, callback) => callback(permiso === 'media'))
   session.defaultSession.setPermissionCheckHandler((wc, permiso) => permiso === 'media')
   if (leerConfig().avisosOriginal !== undefined && leerConfig().avisosOriginal !== null) {

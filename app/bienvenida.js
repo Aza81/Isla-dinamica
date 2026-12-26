@@ -42,7 +42,7 @@ function mostrar(nueva, datos = {}) {
   if (nueva === 'letra') {
     const frase = $('d-frase')
     frase.classList.remove('canta')
-    frase.textContent = datos.frase || 'Y la isla canta contigo'
+    frase.textContent = datos.frase || T('Y la isla canta contigo')
     void frase.offsetWidth
     frase.classList.add('canta')
   }
@@ -64,7 +64,7 @@ function vestir() {
 }
 
 function hora() {
-  const t = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+  const t = new Date().toLocaleTimeString(region(), { hour: '2-digit', minute: '2-digit' })
   document.querySelectorAll('.d-hora').forEach(el => el.textContent = t)
 }
 hora()
@@ -91,13 +91,13 @@ const raton = (x, y) => cursor.style.transform = `translate(${x}px, ${y}px)`
 
 const EJEMPLOS = {
   letraReposo: async p => {
-    mostrar('letra', { frase: 'Y la isla canta contigo' })
+    mostrar('letra', { frase: T('Y la isla canta contigo') })
     await p(2600)
-    mostrar('letra', { frase: 'línea a línea, a su tiempo' })
+    mostrar('letra', { frase: T('línea a línea, a su tiempo') })
     await p(2600)
   },
   notis: async p => {
-    mostrar('aviso', { titulo: 'Ana', texto: 'WhatsApp · ¿Quedamos a las ocho?' })
+    mostrar('aviso', { titulo: 'Ana', texto: T('WhatsApp · ¿Quedamos a las ocho?') })
     await p(3000)
   },
   bateria: async p => {
@@ -105,7 +105,7 @@ const EJEMPLOS = {
     await p(2800)
   },
   recordatorios: async p => {
-    mostrar('aviso', { titulo: 'Dentista', texto: 'Dentro de 10 min · 17:30', cita: true })
+    mostrar('aviso', { titulo: T('Dentista'), texto: T('Dentro de 10 min · 17:30'), cita: true })
     await p(2800)
   },
   privacidad: async p => {
@@ -175,7 +175,7 @@ function llave(nombre, nota, activa, alCambiar, i) {
 function bolas(titulo, colores, clave, i) {
   const caja = crear(`<div class="grupo"><span>${titulo}</span><div class="bolas"></div></div>`, i)
   Object.entries(colores).forEach(([nombre, color]) => {
-    const b = crear(`<button class="bola" title="${nombre[0].toUpperCase() + nombre.slice(1)}" aria-label="${nombre}" style="--c:${color.includes(',') ? `rgb(${color})` : color}"></button>`)
+    const b = crear(`<button class="bola" title="${T(nombre[0].toUpperCase() + nombre.slice(1))}" aria-label="${T(nombre[0].toUpperCase() + nombre.slice(1)).toLowerCase()}" style="--c:${color.includes(',') ? `rgb(${color})` : color}"></button>`)
     b.classList.toggle('elegida', a[clave] === nombre)
     b.addEventListener('click', () => {
       caja.querySelectorAll('.bola').forEach(x => x.classList.toggle('elegida', x === b))
@@ -267,10 +267,10 @@ const ENCIMA = {
 const HOJA = '<span class="hoja"></span>'
 const PASOS = [
   {
-    boton: 'Empezar',
+    boton: T('Empezar'),
     pintar: () => [
-      crear(`<h1 aria-label="Hola">${[...'Hola'].map((l, i) => `<span class="letra-suelta" style="--i:${i}" aria-hidden="true">${l}</span>`).join('')}</h1>`),
-      crear('<p>Esta es tu isla. Vamos a dejarla a tu gusto.</p>', 22)
+      crear(`<h1 aria-label="${T(T('Hola'))}">${[...T('Hola')].map((l, i) => `<span class="letra-suelta" style="--i:${i}" aria-hidden="true">${l}</span>`).join('')}</h1>`),
+      crear(T('<p>Esta es tu isla. Vamos a dejarla a tu gusto.</p>'), 22)
     ],
     escena: async p => {
       mostrar('reposo')
@@ -278,9 +278,9 @@ const PASOS = [
       for (;;) {
         mostrar('musica')
         await p(2100)
-        mostrar('aviso', { titulo: 'Ana', texto: 'Discord · Te está llamando' })
+        mostrar('aviso', { titulo: 'Ana', texto: T('Discord · Te está llamando') })
         await p(2500)
-        mostrar('letra', { frase: 'Y la isla canta contigo' })
+        mostrar('letra', { frase: T('Y la isla canta contigo') })
         await p(2700)
         mostrar('tiempo')
         await p(2400)
@@ -290,42 +290,42 @@ const PASOS = [
     }
   },
   {
-    boton: 'Siguiente',
-    pintar: () => [...titulo('Elige su forma', 'Mírala arriba: así se abre y así suena la música.'),
+    boton: T('Siguiente'),
+    pintar: () => [...titulo(T('Elige su forma'), T('Mírala arriba: así se abre y así suena la música.')),
       elegir([
-        ['pildora', 'Píldora', 'Pegada al borde. Se abre con un clic'],
-        ['circulo', 'Círculo', 'Muy pequeña. Se estira al acercarte'],
-        ['iphone', 'iPhone', 'Flotando, como en el móvil']
+        ['pildora', T('Píldora'), T('Pegada al borde. Se abre con un clic')],
+        ['circulo', T('Círculo'), T('Muy pequeña. Se estira al acercarte')],
+        ['iphone', 'iPhone', T('Flotando, como en el móvil')]
       ], 'forma', () => funcion(lucirForma))],
     escena: lucirForma
   },
   {
-    boton: 'Siguiente',
+    boton: T('Siguiente'),
     pintar: () => {
       const caja = crear('<div class="controles"></div>')
-      caja.append(bolas('Color de acento', TEMAS, 'tema', 2), bolas('Color de la isla', FONDOS, 'fondo', 3), regla('Tamaño', 'tamano', 80, 140, 4), regla('Transparencia', 'transparencia', 0, 60, 5))
-      return [...titulo('Ponle tu color', 'Todo cambia al momento.'), caja]
+      caja.append(bolas(T('Color de acento'), TEMAS, 'tema', 2), bolas(T('Color de la isla'), FONDOS, 'fondo', 3), regla(T('Tamaño'), 'tamano', 80, 140, 4), regla(T('Transparencia'), 'transparencia', 0, 60, 5))
+      return [...titulo(T('Ponle tu color'), T('Todo cambia al momento.')), caja]
     },
     escena: async p => {
       for (;;) {
         mostrar('musica')
         await p(3200)
-        mostrar('aviso', { titulo: 'Ana', texto: 'WhatsApp · ¡Qué chula te ha quedado!' })
+        mostrar('aviso', { titulo: 'Ana', texto: T('WhatsApp · ¡Qué chula te ha quedado!') })
         await p(3200)
       }
     }
   },
   {
-    boton: 'Siguiente',
+    boton: T('Siguiente'),
     pintar: () => {
       const caja = crear('<div class="cartas"></div>')
       ;[
-        ['letraReposo', 'Letra', 'Lo que suena, línea a línea'],
-        ['notis', 'Avisos con foto', 'En la isla, no en Windows'],
-        ['bateria', 'Batería', 'Al cargar o si se acaba'],
-        ['recordatorios', 'Recordatorios', 'De las notas con hora'],
-        ['privacidad', 'Micro y cámara', 'Un punto si alguien los usa'],
-        ['juego', 'Modo juego', 'No estorba mientras juegas']
+        ['letraReposo', T('Letra'), T('Lo que suena, línea a línea')],
+        ['notis', T('Avisos con foto'), T('En la isla, no en Windows')],
+        ['bateria', T('Batería'), T('Al cargar o si se acaba')],
+        ['recordatorios', T('Recordatorios'), T('De las notas con hora')],
+        ['privacidad', T('Micro y cámara'), T('Un punto si alguien los usa')],
+        ['juego', T('Modo juego'), T('No estorba mientras juegas')]
       ].forEach(([clave, nombre, nota], i) => {
         const b = llave(nombre, nota, a[clave], si => {
           cambiar(clave === 'letraReposo' ? { letra: si || a.letra, letraReposo: si } : clave === 'notis' ? { notis: si, ocultarWindows: si } : { [clave]: si })
@@ -335,28 +335,28 @@ const PASOS = [
         b.addEventListener('pointerenter', () => ensenar(clave))
         caja.append(b)
       })
-      return [...titulo('¿Qué quieres que haga?', 'Pasa por encima para verlo. Lo que apagues se puede encender luego.'), caja]
+      return [...titulo(T('¿Qué quieres que haga?'), T('Pasa por encima para verlo. Lo que apagues se puede encender luego.')), caja]
     },
     escena: p => recorrer(p)
   },
   {
-    boton: 'Siguiente',
-    pintar: () => [...titulo('¿Y cuando abras una ventana?', 'La isla vive arriba del todo, donde están las pestañas.'),
+    boton: T('Siguiente'),
+    pintar: () => [...titulo(T('¿Y cuando abras una ventana?'), T('La isla vive arriba del todo, donde están las pestañas.')),
       elegir([
-        ['aparta', 'Se recoge', 'Queda una línea. Baja si paras el ratón arriba', HOJA],
-        ['esconde', 'Se esconde', 'Desaparece hasta que quede sitio', HOJA],
-        ['quieta', 'Se queda', 'Siempre a la vista, por delante', HOJA]
+        ['aparta', T('Se recoge'), T('Queda una línea. Baja si paras el ratón arriba'), HOJA],
+        ['esconde', T('Se esconde'), T('Desaparece hasta que quede sitio'), HOJA],
+        ['quieta', T('Se queda'), T('Siempre a la vista, por delante'), HOJA]
       ], 'ventana', v => funcion(ENCIMA[v]))],
     escena: p => ENCIMA[a.ventana](p)
   },
   {
-    boton: 'Estrenar la isla',
+    boton: T('Estrenar la isla'),
     pintar: () => {
-      const inicio = llave('Abrir Isla al encender el PC', 'Para que esté siempre ahí', false, si => sistema.inicio(si), 5)
+      const inicio = llave(T('Abrir Isla al encender el PC'), T('Para que esté siempre ahí'), false, si => sistema.inicio(si), 5)
       inicio.classList.add('ancha')
       sistema.inicio().then(si => inicio.setAttribute('aria-checked', Boolean(si)))
-      return [...titulo('Lista para estrenar', 'Tres trucos y es toda tuya.'),
-        crear('<div class="trucos"><div><kbd>Ctrl 0</kbd>La abre y la cierra</div><div><kbd>Clic derecho</kbd>Ajustes</div><div><kbd>Rueda</kbd>Volumen</div></div>', 3), inicio]
+      return [...titulo(T('Lista para estrenar'), T('Tres trucos y es toda tuya.')),
+        crear(T('<div class="trucos"><div><kbd>Ctrl 0</kbd>La abre y la cierra</div><div><kbd>Clic derecho</kbd>Ajustes</div><div><kbd>Rueda</kbd>Volumen</div></div>'), 3), inicio]
     },
     escena: async p => {
       mostrar('reposo')
@@ -404,6 +404,7 @@ function pintarPaso() {
   texto.replaceChildren(...este.pintar())
   ;[...$('puntos').children].forEach((p, i) => p.classList.toggle('ahora', i === paso))
   $('atras').hidden = paso === 0
+  $('idioma').hidden = paso !== 0
   $('saltar').hidden = paso === PASOS.length - 1
   $('sigue').textContent = este.boton
   funcion(este.escena)
@@ -445,6 +446,8 @@ async function terminar(conTodo) {
   sistema.bienvenidaFin()
 }
 
+$('idioma').textContent = idioma === 'es' ? IDIOMAS.en : IDIOMAS.es
+$('idioma').addEventListener('click', () => sistema.ponerIdioma(idioma === 'es' ? 'en' : 'es'))
 $('sigue').addEventListener('click', () => ir(paso + 1))
 $('atras').addEventListener('click', () => ir(paso - 1))
 $('saltar').addEventListener('click', () => terminar(false))

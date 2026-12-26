@@ -29,6 +29,8 @@ jobs:
         run: npm run prueba:novedades
       - name: Presentación
         run: npm run prueba:bienvenida
+      - name: En inglés
+        run: npm run prueba:ingles
       # depende de un servicio de fuera: si falla se ve, pero no para lo demás
       - name: Letra con LRCLIB de verdad
         continue-on-error: true

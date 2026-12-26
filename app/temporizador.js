@@ -2,9 +2,9 @@
 // así no se atrasa y sigue contando aunque Isla se cierre y se vuelva a abrir.
 const VACIO = { modo: null, fin: 0, total: 0, resta: 0, inicio: 0, acumulado: 0, vueltas: [], corre: false, fase: 'trabajo', ronda: 1 }
 const FASES = {
-  trabajo: { nombre: 'Concentración', minutos: 25 },
-  descanso: { nombre: 'Descanso', minutos: 5 },
-  largo: { nombre: 'Descanso largo', minutos: 15 }
+  trabajo: { nombre: T('Concentración'), minutos: 25 },
+  descanso: { nombre: T('Descanso'), minutos: 5 },
+  largo: { nombre: T('Descanso largo'), minutos: 15 }
 }
 
 const tpNumero = document.getElementById('tp-numero')
@@ -102,14 +102,14 @@ function terminarTp() {
   const tarde = Date.now() - t.fin > 5 * 60 * 1000
   if (t.modo === 'temporizador') {
     pararTp()
-    if (!tarde) avisoTiempo('Tiempo cumplido', `Han pasado ${reloj2(t.total)}`)
+    if (!tarde) avisoTiempo(T('Tiempo cumplido'), T`Han pasado ${reloj2(t.total)}`)
     return
   }
   if (tarde) return pararTp()
   const trabajaba = t.fase === 'trabajo'
   const fase = trabajaba ? (t.ronda % 4 === 0 ? 'largo' : 'descanso') : 'trabajo'
   empezar('pomodoro', FASES[fase].minutos * 60000, { fase, ronda: trabajaba ? t.ronda : t.ronda + 1 })
-  avisoTiempo(trabajaba ? 'Toca descansar' : 'A concentrarse', `${FASES[fase].minutos} minutos · ronda ${tiempoActivo.ronda}`)
+  avisoTiempo(trabajaba ? T('Toca descansar') : T('A concentrarse'), T`${FASES[fase].minutos} minutos · ronda ${tiempoActivo.ronda}`)
 }
 
 function pintarTp() {
@@ -132,8 +132,8 @@ function pintarTp() {
   tpNumero.textContent = mia ? reloj2(ms, cuenta) : reloj2(inicial)
   tpAnillo.style.setProperty('--p', mia && cuenta && t.total ? (ms / t.total) * 100 + '%' : pestanaTp === 'cronometro' ? '0%' : '100%')
   tpFase.textContent = pestanaTp === 'pomodoro'
-    ? mia ? `${FASES[t.fase].nombre} · ronda ${t.ronda}` : '25 min de trabajo, 5 de descanso'
-    : mia ? (t.corre ? 'En marcha' : 'En pausa') : t.modo ? 'Al empezar se para el otro' : 'Listo'
+    ? mia ? T`${FASES[t.fase].nombre} · ronda ${t.ronda}` : T('25 min de trabajo, 5 de descanso')
+    : mia ? (t.corre ? T('En marcha') : T('En pausa')) : t.modo ? T('Al empezar se para el otro') : T('Listo')
   const dibujo = mia && t.corre ? 'pausa' : 'play'
   if (tpPlay.dataset.ico !== dibujo) {
     tpPlay.dataset.ico = dibujo
@@ -152,7 +152,7 @@ function pintarTp() {
       tpVueltas.dataset.firma = firma
       tpVueltas.replaceChildren(...lista.map((v, i) => {
         const fila = crear('span')
-        fila.append(crear('small', '', `Vuelta ${i + 1}`), crear('b', '', reloj2(v - (lista[i - 1] || 0))))
+        fila.append(crear('small', '', T`Vuelta ${i + 1}`), crear('b', '', reloj2(v - (lista[i - 1] || 0))))
         return fila
       }).reverse())
     }

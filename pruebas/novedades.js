@@ -9,6 +9,7 @@ const { app, BrowserWindow, ipcMain } = require('electron')
 
 const datos = fs.mkdtempSync(path.join(os.tmpdir(), 'isla-prueba-'))
 app.setPath('userData', datos)
+fs.writeFileSync(path.join(datos, 'config.json'), '{"idioma":"es"}')
 if (process.platform !== 'win32') process.env.XDG_RUNTIME_DIR = datos
 const errores = []
 const falla = (bien, que) => {

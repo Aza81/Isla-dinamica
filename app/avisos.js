@@ -50,7 +50,7 @@ function pintarNotif(n) {
   const app = (n.app || '').trim()
   const titulo = (n.titulo || '').trim()
   const texto = (n.texto || '').trim()
-  notifTitulo.textContent = titulo || app || 'Notificación'
+  notifTitulo.textContent = titulo || app || T('Notificación')
   notifTexto.textContent = [titulo ? app : '', texto].filter(Boolean).join(' · ') || app
   let hash = 0
   for (const letra of app || '?') hash = (hash * 31 + letra.charCodeAt(0)) % 360
@@ -120,7 +120,7 @@ async function revisarNotificaciones() {
     if (++notisFallos >= 3) {
       silencio(false)
       notisSiguiente = Date.now() + 5 * 60 * 1000
-      notisNota.textContent = 'Windows no deja leerlas: Configuración > Privacidad > Notificaciones'
+      notisNota.textContent = T('Windows no deja leerlas: Configuración > Privacidad > Notificaciones')
     }
     return
   }
@@ -137,7 +137,7 @@ async function revisarNotificaciones() {
       const texto = (n.texto || n.titulo || '').trim()
       if (texto) {
         sistema.copiar(texto)
-        n = { ...n, texto: 'Copiado al portapapeles · ' + texto }
+        n = { ...n, texto: T('Copiado al portapapeles · ') + texto }
       }
     }
     if (esLlamada(n)) return avisarLlamada(n.titulo, n.foto)
@@ -166,10 +166,10 @@ function avisarBateria(bateria, tipo) {
   const nivel = Math.round(bateria.level * 100)
   const colores = { enchufe: '#30d158', desenchufe: '#ffffff', baja: '#ff453a', llena: '#30d158' }
   const textos = {
-    enchufe: ['Cargando', duracion(bateria.chargingTime) ? `Completa en ${duracion(bateria.chargingTime)}` : 'Conectado a la corriente'],
-    desenchufe: ['Desconectado', duracion(bateria.dischargingTime) ? `Te quedan unas ${duracion(bateria.dischargingTime)}` : 'Funcionando con batería'],
-    baja: [nivel <= 10 ? 'Batería muy baja' : 'Batería baja', 'Conecta el cargador'],
-    llena: ['Batería completa', 'Ya puedes desenchufar']
+    enchufe: [T('Cargando'), duracion(bateria.chargingTime) ? T`Completa en ${duracion(bateria.chargingTime)}` : T('Conectado a la corriente')],
+    desenchufe: [T('Desconectado'), duracion(bateria.dischargingTime) ? T`Te quedan unas ${duracion(bateria.dischargingTime)}` : T('Funcionando con batería')],
+    baja: [nivel <= 10 ? T('Batería muy baja') : T('Batería baja'), T('Conecta el cargador')],
+    llena: [T('Batería completa'), T('Ya puedes desenchufar')]
   }
   encolarAviso('bat', () => {
     batTitulo.textContent = textos[tipo][0]

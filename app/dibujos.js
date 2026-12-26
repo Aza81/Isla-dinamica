@@ -20,7 +20,7 @@ const degradadoSol = s => `<linearGradient id="ab${s}" x1="0" y1="0" x2="0" y2="
 
 const dibujos = {
   reloj: {
-    nombre: 'Reloj',
+    nombre: T('Reloj'),
     svg: () => {
       let marcas = ''
       for (let i = 0; i < 4; i++) {
@@ -36,7 +36,7 @@ const dibujos = {
   },
 
   planeta: {
-    nombre: 'Planeta',
+    nombre: T('Planeta'),
     svg: s => `<defs>
         ${degradadoPlaneta(s)}
         <linearGradient id="pb${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1033"/><stop offset="1" stop-color="#2a1650"/></linearGradient>
@@ -63,7 +63,7 @@ const dibujos = {
   },
 
   luna: {
-    nombre: 'Luna',
+    nombre: T('Luna'),
     svg: s => `<defs>
         <linearGradient id="la${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3f"/><stop offset="1" stop-color="#3b4f9a"/></linearGradient>
         <mask id="lm${s}"><rect width="100" height="100" fill="#fff"/><circle cx="64" cy="38" r="19" fill="#000"/></mask>
@@ -88,7 +88,7 @@ const dibujos = {
   },
 
   atardecer: {
-    nombre: 'Atardecer',
+    nombre: T('Atardecer'),
     svg: s => `<defs>
         <linearGradient id="aa${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1055"/><stop offset=".55" stop-color="#d53369"/><stop offset="1" stop-color="#ff9a5a"/></linearGradient>
         ${degradadoSol(s)}
@@ -114,7 +114,7 @@ const dibujos = {
   },
 
   flor: {
-    nombre: 'Flor',
+    nombre: T('Flor'),
     svg: s => `<defs>
         ${degradadoFlor(s)}
         <radialGradient id="fb${s}"><stop offset="0" stop-color="#2a1d6b"/><stop offset="1" stop-color="#06081a"/></radialGradient>
@@ -133,7 +133,7 @@ const dibujos = {
   },
 
   galaxia: {
-    nombre: 'Galaxia',
+    nombre: T('Galaxia'),
     svg: s => `<defs>
         <radialGradient id="ga${s}"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffc8f2"/><stop offset=".6" stop-color="#b44cff" stop-opacity=".6"/><stop offset="1" stop-color="#3a0ca3" stop-opacity="0"/></radialGradient>
         <radialGradient id="gb${s}"><stop offset="0" stop-color="#1e0d45"/><stop offset="1" stop-color="#03020a"/></radialGradient>
@@ -157,7 +157,7 @@ const dibujos = {
   },
 
   mar: {
-    nombre: 'Mar',
+    nombre: T('Mar'),
     svg: s => `<defs>
         <linearGradient id="ma${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ec8ff"/><stop offset="1" stop-color="#c9f1ff"/></linearGradient>
       </defs>
@@ -178,7 +178,7 @@ const dibujos = {
   },
 
   negro: {
-    nombre: 'Negro',
+    nombre: T('Negro'),
     svg: () => ''
   }
 }

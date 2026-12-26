@@ -6,20 +6,20 @@ function pintarVersion(v) {
   document.getElementById('aj-version-num').textContent = `Isla ${v.version.replace(/\.0$/, '')}`
   const nueva = (v.nueva || '').replace(/\.0$/, '')
   const [texto, accion] = {
-    buscando: ['Buscando…', ''],
-    bajando: [`Bajando la ${nueva} · ${v.parte || 0} %`, ''],
-    lista: [`La ${nueva} está lista. Se pone sola al cerrar Isla`, 'Reiniciar'],
-    hay: [`Hay una versión nueva, la ${nueva}`, 'Descargar'],
-    aldia: ['Tienes la última versión', 'Buscar'],
-    error: ['No se ha podido comprobar', 'Reintentar']
-  }[v.fase] || ['', 'Buscar']
+    buscando: [T('Buscando…'), ''],
+    bajando: [T`Bajando la ${nueva} · ${v.parte || 0} %`, ''],
+    lista: [T`La ${nueva} está lista. Se pone sola al cerrar Isla`, T('Reiniciar')],
+    hay: [T`Hay una versión nueva, la ${nueva}`, T('Descargar')],
+    aldia: [T('Tienes la última versión'), T('Buscar')],
+    error: [T('No se ha podido comprobar'), T('Reintentar')]
+  }[v.fase] || ['', T('Buscar')]
   document.getElementById('aj-version-txt').textContent = texto
   document.getElementById('aj-version-boton').textContent = accion
   if (!['lista', 'hay'].includes(v.fase) || versionAvisada === v.nueva) return
   versionAvisada = v.nueva
   encolarAviso('notif', () => pintarNotif({
-    titulo: `Isla ${nueva} ${v.fase === 'lista' ? 'está lista' : 'ya ha salido'}`,
-    texto: v.fase === 'lista' ? 'Pulsa para reiniciar, o se pone sola al cerrar' : 'Pulsa para descargarla',
+    titulo: T`Isla ${nueva} ${v.fase === 'lista' ? T('está lista') : T('ya ha salido')}`,
+    texto: v.fase === 'lista' ? T('Pulsa para reiniciar, o se pone sola al cerrar') : T('Pulsa para descargarla'),
     dibujo: 'bajar',
     color: '#0a84ff',
     accion: () => sistema.actualizar()
@@ -34,7 +34,7 @@ document.getElementById('aj-version').addEventListener('click', () => sistema.ac
 
 sistema.versionEstrenada().then(v => v && setTimeout(() => encolarAviso('notif', () => pintarNotif({
   titulo: `Isla ${v.replace(/\.0$/, '')}`,
-  texto: 'El color de la carátula, también en la píldora',
+  texto: T('Ahora en español y en inglés'),
   dibujo: 'subir',
   color: '#30d158'
 }), 7000), 2500))
