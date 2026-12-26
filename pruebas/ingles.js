@@ -37,7 +37,8 @@ for (const archivo of fs.readdirSync(carpeta).filter(a => a.endsWith('.js') && !
 }
 
 const espanol = Object.keys(EN).filter(k => EN[k] !== k && !k.includes('{'))
-const sospechoso = t => espanol.includes(t) || /[áéíóúñ¿¡«»]/i.test(t) || /\b(de|la|el|los|las|que|para|con|una|hace|tu|está|sin)\b/i.test(t)
+// una MAC puede llevar «DE» en medio, y no es español
+const sospechoso = t => espanol.includes(t) || /([0-9A-F]{2}:){5}/i.test(t) ? espanol.includes(t) : /[áéíóúñ¿¡«»]/i.test(t) || /\b(de|la|el|los|las|que|para|con|una|hace|tu|está|sin)\b/i.test(t)
 const TEXTOS = `(() => {
   const t = []
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
